@@ -173,3 +173,28 @@ def differing_attrs(a: Attrs, b: Attrs) -> set[str]:
     if a.brand and b.brand and _text(a.brand) != _text(b.brand):
         diff.add("different_model")
     return diff
+
+
+class ListingView(BaseModel):
+    """All a matcher may see of a listing. attrs, price, labels and notes hold the answer."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    store: Store
+    title: str
+
+    @classmethod
+    def of(cls, listing: Listing) -> "ListingView":
+        return cls(store=listing.store, title=listing.title)
+
+
+class MatchResult(BaseModel):
+    """What every matcher returns."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    same_product: bool
+    mismatched_attributes: list[AttrName]
+    # The matcher's score that the pair is the same product, 0..1; one direction for all
+    # matchers so they can be ranked the same way. Not a calibrated probability for M0/M1.
+    confidence: float = Field(ge=0, le=1)
