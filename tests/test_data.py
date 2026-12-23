@@ -1,9 +1,8 @@
 import json
 import math
-import random
 
 import pytest
-from factory import AMAZON, CROMA, FLIPKART, make_pair, side
+from factory import AMAZON, CROMA, FLIPKART, make_pair, many_pairs, side
 
 from pme.data import (
     check_pairs,
@@ -29,26 +28,6 @@ def scripted(*answers):
 
 def write(path, pairs):
     path.write_text("".join(to_line(p) + "\n" for p in pairs), encoding="utf-8")
-
-
-def many_pairs(n_families=30, seed=0):
-    """1-5 pairs per family, every listing URL unique (synthetic)."""
-    rng, pairs = random.Random(seed), []
-    for f in range(n_families):
-        for _ in range(rng.randint(1, 5)):
-            k = len(pairs) + 1
-            same = k % 2 == 0
-            pairs.append(
-                make_pair(
-                    pair_id=f"p{k:04d}",
-                    family_id=f"fam-{f}",
-                    left=side(f"https://www.croma.com/t/p/{k}1", storage_gb=128),
-                    right=side(f"https://www.croma.com/t/p/{k}2", storage_gb=128 if same else 256),
-                    label="same" if same else "different",
-                    neg_type=None if same else "storage",
-                )
-            )
-    return pairs
 
 
 # ---------------------------------------------------------------- reading

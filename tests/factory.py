@@ -1,5 +1,7 @@
 """Synthetic fixtures. Test ids (B0TEST..., MOBTEST...) are made up and never real listings."""
 
+import random
+
 from pme.schema import Pair, store_from_url
 
 AMAZON = "https://www.amazon.in/dp/B0TEST0001"
@@ -29,3 +31,23 @@ def make_pair(**over) -> Pair:
         "neg_type": "storage",
     }
     return Pair.model_validate(d | over)
+
+
+def many_pairs(n_families=30, seed=0):
+    """1-5 pairs per family, every listing URL unique (synthetic)."""
+    rng, pairs = random.Random(seed), []
+    for f in range(n_families):
+        for _ in range(rng.randint(1, 5)):
+            k = len(pairs) + 1
+            same = k % 2 == 0
+            pairs.append(
+                make_pair(
+                    pair_id=f"p{k:04d}",
+                    family_id=f"fam-{f}",
+                    left=side(f"https://www.croma.com/t/p/{k}1", storage_gb=128),
+                    right=side(f"https://www.croma.com/t/p/{k}2", storage_gb=128 if same else 256),
+                    label="same" if same else "different",
+                    neg_type=None if same else "storage",
+                )
+            )
+    return pairs
