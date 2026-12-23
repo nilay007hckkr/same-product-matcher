@@ -4,7 +4,7 @@ uv run python -m pme.data add        # enter pairs interactively
 uv run python -m pme.data validate   # schema + cross-row checks, collection stats
 uv run python -m pme.data split      # family-grouped dev/test split, written once
 uv run python -m pme.data relabel    # blind second labelling pass on a random 20%
-uv run python -m pme.data kappa      # self-agreement of the two passes
+uv run python -m pme.data kappa      # agreement between the first labels and the blind relabel
 """
 
 import argparse
@@ -389,7 +389,7 @@ def main(argv: list[str] | None = None) -> int:
     rp = sub.add_parser("relabel", help="blind second pass on a random sample")
     rp.add_argument("--frac", type=float, default=0.2)
     rp.add_argument("--seed", type=int, default=1)
-    sub.add_parser("kappa", help="self-agreement between the two passes")
+    sub.add_parser("kappa", help="agreement between the first labels and the blind relabel")
     args = ap.parse_args(argv)
 
     pairs_path = args.data_dir / "pairs.jsonl"

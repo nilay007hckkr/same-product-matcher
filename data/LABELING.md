@@ -54,7 +54,8 @@ both sides, or `validate` will warn.
 - Paste the URL of the exact variant (variant selected): the Amazon `/dp/` id and the Flipkart
   `pid` change per variant. Tracking parameters are stripped automatically.
 - `price`: the selling price shown, in INR, not the MRP. `seen_on`: the day you looked.
-- No images, no logins, no scraping: one page at a time, by hand.
+- No images and no logins. Each listing is read from its own product page; pages behind a
+  login or a challenge are skipped.
 
 ## Targets
 
