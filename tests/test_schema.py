@@ -4,7 +4,18 @@ import pytest
 from factory import AMAZON, make_pair, side
 from pydantic import ValidationError
 
-from pme.schema import AttrName, Attrs, NegType, canonical_url, differing_attrs, store_from_url
+from pme.schema import (
+    AttrName,
+    Attrs,
+    NegType,
+    canonical_url,
+    differing_attrs,
+    listing_key,
+    store_from_url,
+)
+
+BLINKIT_A = "https://blinkit.com/prn/test-butter/prid/900001"
+BLINKIT_B = "https://blinkit.com/prn/test-butter-500-g/prid/900001"
 
 
 def test_valid_pair_parses():
@@ -75,6 +86,7 @@ def test_canonical_url(raw, clean):
     "url, store",
     [
         ("https://www.zeptonow.com/pn/test/pvid/1", "zepto"),
+        ("https://www.zepto.com/pn/test/pvid/1", "zepto"),
         ("https://www.reliancedigital.in/test/p/1", "reliance_digital"),
         ("https://notamazon.in/dp/B0TEST0001", None),
         ("https://example.com/x", None),
@@ -105,3 +117,36 @@ def test_store_from_url(url, store):
 )
 def test_differing_attrs(a, b, diff):
     assert differing_attrs(Attrs(**a), Attrs(**b)) == diff
+
+
+@pytest.mark.parametrize(
+    "a, b, key",
+    [
+        (BLINKIT_A, BLINKIT_B, "blinkit:900001"),
+        (
+            "https://www.flipkart.com/test-phone/p/itmaaa?pid=MOBTEST0002&lid=LST1",
+            "https://www.flipkart.com/test-phone-black/p/itmbbb?pid=MOBTEST0002",
+            "flipkart:MOBTEST0002",
+        ),
+        (
+            "https://www.amazon.in/Test-Phone/dp/B0TEST0001/ref=sr_1_1",
+            "https://amazon.in/gp/product/B0TEST0001",
+            "amazon_in:B0TEST0001",
+        ),
+    ],
+)
+def test_listing_key_is_the_product_not_the_url(a, b, key):
+    assert listing_key(a) == listing_key(b) == key
+
+
+def test_listing_key_keeps_variants_apart_and_falls_back_to_the_url():
+    assert listing_key(BLINKIT_A) != listing_key("https://blinkit.com/prn/test-butter/prid/900002")
+    pid1 = "https://www.flipkart.com/t/p/itmaaa?pid=MOBTEST0001"
+    assert listing_key(pid1) != listing_key(pid1.replace("0001", "0002"))
+    croma = "https://www.croma.com/test-phone/p/900001?utm_source=x"
+    assert listing_key(croma) == "https://www.croma.com/test-phone/p/900001"
+
+
+def test_two_slugs_of_one_blinkit_product_are_the_same_listing():
+    with pytest.raises(ValidationError, match="same listing"):
+        make_pair(left=side(BLINKIT_A), right=side(BLINKIT_B))

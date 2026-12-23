@@ -35,6 +35,7 @@ STORE_DOMAINS: dict[str, Store] = {
     "reliancedigital.in": "reliance_digital",
     "blinkit.com": "blinkit",
     "zeptonow.com": "zepto",
+    "zepto.com": "zepto",  # zeptonow.com now redirects here
     "bigbasket.com": "bigbasket",
 }
 
@@ -63,6 +64,24 @@ def canonical_url(url: str) -> str:
     else:
         query = [(k, v) for k, v in query if not k.startswith("utm_")]
     return urlunsplit(("https", parts.netloc.lower(), parts.path, urlencode(query), ""))
+
+
+def listing_key(url: str) -> str:
+    """Product identity of a listing: every URL of one product variant gets the same key.
+
+    The stored url is kept as entered; checks compare keys, so two slugs of one Blinkit
+    product, or two Flipkart pages with the same pid, count as one listing.
+    """
+    url = canonical_url(url)
+    parts = urlsplit(url)
+    host = (parts.hostname or "").removeprefix("www.")
+    if host == "amazon.in" and (m := re.fullmatch(r"/dp/([A-Z0-9]{10})", parts.path)):
+        return f"amazon_in:{m.group(1)}"
+    if host == "flipkart.com" and (pid := dict(parse_qsl(parts.query)).get("pid")):
+        return f"flipkart:{pid}"  # pid is the variant; itm and slug only name the page
+    if host == "blinkit.com" and (m := re.search(r"/prid/(\d+)", parts.path)):
+        return f"blinkit:{m.group(1)}"
+    return url
 
 
 class Attrs(BaseModel):
@@ -124,7 +143,7 @@ class Pair(BaseModel):
             raise ValueError("label 'same' must have neg_type null")
         if self.label == "different" and self.neg_type is None:
             raise ValueError("label 'different' needs a neg_type")
-        if self.left.url == self.right.url:
+        if listing_key(self.left.url) == listing_key(self.right.url):
             raise ValueError("left and right are the same listing")
         return self
 

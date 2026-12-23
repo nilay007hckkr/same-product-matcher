@@ -28,6 +28,7 @@ from pme.schema import (
     Store,
     canonical_url,
     differing_attrs,
+    listing_key,
     store_from_url,
 )
 
@@ -83,19 +84,24 @@ def check_pairs(pairs: list[Pair]) -> tuple[list[str], list[str]]:
     first: dict[str, tuple[str, Listing]] = {}
     families: dict[str, set[str]] = defaultdict(set)
     for p in pairs:
-        key = frozenset((p.left.url, p.right.url))
+        key = frozenset((listing_key(p.left.url), listing_key(p.right.url)))
         if key in seen:
             errors.append(f"{p.pair_id}: same two listings as {seen[key]}")
         seen.setdefault(key, p.pair_id)
         for side in (p.left, p.right):
-            families[side.url].add(p.family_id)
-            pid, ref = first.setdefault(side.url, (p.pair_id, side))
+            lk = listing_key(side.url)
+            if lk not in first and side.store == "flipkart" and not lk.startswith("flipkart:"):
+                warnings.append(
+                    f"{p.pair_id}: Flipkart URL without pid, variants may share it: {lk}"
+                )
+            families[lk].add(p.family_id)
+            pid, ref = first.setdefault(lk, (p.pair_id, side))
             if (side.store, side.title, side.attrs) != (ref.store, ref.title, ref.attrs):
-                errors.append(f"{p.pair_id}: listing {side.url} differs from its copy in {pid}")
+                errors.append(f"{p.pair_id}: listing {lk} differs from its copy in {pid}")
         warnings += label_warnings(p)
     errors += [
-        f"listing {url} is in families {sorted(fams)}: it would leak across the split"
-        for url, fams in families.items()
+        f"listing {lk} is in families {sorted(fams)}: it would leak across the split"
+        for lk, fams in families.items()
         if len(fams) > 1
     ]
     sizes = Counter(p.family_id for p in pairs)
@@ -202,9 +208,9 @@ def ask_listing(ask: Ask, known: dict[str, Listing], side: str) -> Listing:
             break
         except ValueError as e:
             print(f"  {e}")
-    if url in known:
-        print(f"  reusing: {known[url].store} | {known[url].title}")
-        return known[url]
+    if (lk := listing_key(url)) in known:
+        print(f"  reusing: {known[lk].store} | {known[lk].title}")
+        return known[lk]
     store = ask_choice(ask, "  store", list(get_args(Store)), store_from_url(url))
     title = ask_text(ask, "  title (exactly as shown)")
     while True:
@@ -238,7 +244,7 @@ def cmd_add(pairs_path: Path, ask: Ask = input) -> int:
     if errors:
         print("\n".join(errors), "\nfix pairs.jsonl before adding", sep="\n")
         return 1
-    known = {s.url: s for p in pairs for s in (p.left, p.right)}
+    known = {listing_key(s.url): s for p in pairs for s in (p.left, p.right)}
     family = category = None
     while True:
         print(f"\n--- pair {len(pairs) + 1} (Ctrl-C to stop; nothing half-entered is saved)")
@@ -275,7 +281,7 @@ def cmd_add(pairs_path: Path, ask: Ask = input) -> int:
         with pairs_path.open("a", encoding="utf-8") as f:
             f.write(to_line(pair) + "\n")
         pairs.append(pair)
-        known |= {left.url: left, right.url: right}
+        known |= {listing_key(left.url): left, listing_key(right.url): right}
         print(f"saved {pair.pair_id}", *label_warnings(pair), sep="\n  ")
         if ask("another? [Y/n]: ").strip().lower() == "n":
             return 0

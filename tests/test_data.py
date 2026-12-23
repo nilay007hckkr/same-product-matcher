@@ -92,7 +92,41 @@ def test_same_two_listings_in_either_order():
 def test_listing_in_two_families_is_a_leak():
     other = make_pair(pair_id="p0002", family_id="other-phone", right=side(CROMA, storage_gb=256))
     errors, _ = check_pairs([make_pair(), other])
-    assert any("would leak across the split" in e and AMAZON in e for e in errors)
+    assert any("would leak across the split" in e and "amazon_in:B0TEST0001" in e for e in errors)
+
+
+def test_one_blinkit_product_under_two_slugs_still_counts_as_a_leak():
+    a = make_pair(left=side("https://blinkit.com/prn/test-butter/prid/900001"))
+    b = make_pair(
+        pair_id="p0002",
+        family_id="other-butter",
+        left=side("https://blinkit.com/prn/test-butter-500-g/prid/900001"),
+        right=side(CROMA, storage_gb=256),
+    )
+    errors, _ = check_pairs([a, b])
+    assert any("blinkit:900001 is in families" in e for e in errors)
+
+
+def test_same_flipkart_pid_on_another_page_is_a_duplicate_pair():
+    other_page = "https://www.flipkart.com/test-phone-black/p/itmother?pid=MOBTEST0002"
+    errors, _ = check_pairs(
+        [make_pair(), make_pair(pair_id="p0002", right=side(other_page, storage_gb=256))]
+    )
+    assert "p0002: same two listings as p0001" in errors
+
+
+def test_flipkart_url_without_pid_warns_once_per_listing():
+    no_pid = side("https://www.flipkart.com/test-phone/p/itmtest", storage_gb=256)
+    pairs = [
+        make_pair(right=no_pid),
+        make_pair(pair_id="p0002", left=side(CROMA, storage_gb=128), right=no_pid),
+    ]
+    errors, warnings = check_pairs(pairs)
+    assert not errors
+    assert [w for w in warnings if "Flipkart URL without pid" in w] == [
+        "p0001: Flipkart URL without pid, variants may share it: "
+        "https://www.flipkart.com/test-phone/p/itmtest"
+    ]
 
 
 def test_reused_listing_must_match_its_first_copy():
