@@ -1,0 +1,17 @@
+# Pairs whose label is a judgement call that could not be checked against the page.
+# Fixed on 2026-12-25 before any matcher ran; results are reported with and without them.
+p0020
+p0065
+p0072
+p0074
+p0107
+p0108
+p0119
+p0123
+p0124
+p0127
+p0128
+p0132
+p0133
+p0142
+p0161
