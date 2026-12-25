@@ -1,16 +1,19 @@
 """Run a matcher on one split; write results/<matcher>_<split>_<timestamp>.json.
 
     uv run python -m pme.evaluate --matcher m0 --split dev
-    uv run python -m pme.evaluate --matcher m0 --split test   # once, from a clean commit
+    uv run python -m pme.evaluate --matcher m1 --split test   # once, from a clean commit
+    uv run --env-file .env python -m pme.evaluate --matcher m2 --split dev
 
-On dev, M0's threshold is swept and the best one is applied: an in-sample, optimistic number.
-On test, the threshold recorded in pme.matchers is used. A test run is refused when the tree has
+M0/M1: on dev the threshold is swept and the best one applied (an in-sample, optimistic number);
+on test the threshold recorded in pme.matchers is used. M2 calls the LLM k times per pair and
+reports the first run ("single") and the majority vote. A test run is refused when the tree has
 uncommitted changes (results/ aside) or a test result for this matcher already exists; --force
 overrides that and is written into the results file.
 """
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 import time
@@ -18,10 +21,11 @@ from datetime import datetime
 from importlib.metadata import version
 from pathlib import Path
 
-from pme import matchers
+from pme import llm, matchers
 from pme.data import NEG_TYPES, check_pairs, load_pairs, load_split, split_of
 from pme.schema import ListingView, Pair
 
+MATCHERS = ("m0", "m1", "m2")
 SCORERS = {"m0": lambda a, b: (matchers.m0_score(a, b), []), "m1": matchers.m1_score}
 MODEL_IDS = {
     "m0": lambda: f"rapidfuzz {version('rapidfuzz')} token_set_ratio + default_process",
@@ -102,28 +106,22 @@ def git_state() -> tuple[str, bool]:
         return "unknown", True
 
 
-def run(matcher: str, split_name: str, data_dir: Path, out_dir: Path, force: bool = False) -> int:
-    pairs, errors = load_pairs(data_dir / "pairs.jsonl")
-    if errors or check_pairs(pairs)[0]:
-        print("pairs.jsonl has errors: run python -m pme.data validate")
-        return 1
-    split = load_split(data_dir / "split.json")
-    if not split:
-        print("no split.json: without it every family counts as dev, future test pairs included")
-        return 1
-    chosen = [p for p in pairs if split_of(p, split) == split_name]
-    uncertain = load_ids(data_dir / "uncertain_pairs.txt")
-    sha, dirty = git_state()
-    if split_name == "test" and not force:
-        if dirty:
-            print("uncommitted changes: commit first, so the test run maps to one git SHA")
-            return 1
-        if done := sorted(out_dir.glob(f"{matcher}_test_*.json")):
-            print(f"test already run ({done[0]}); --force overrides and is recorded")
-            return 1
+def summarise(pairs: list[Pair], info: list[dict], labels: list[bool], yhat: list[bool]) -> dict:
+    """The same metrics on all pairs, cross-store pairs only, and the certain pairs only."""
 
-    views = [(ListingView.of(p.left), ListingView.of(p.right)) for p in chosen]
-    labels = [p.label == "same" for p in chosen]
+    def on(keep: list[int]) -> dict:
+        return confusion([labels[i] for i in keep], [yhat[i] for i in keep])
+
+    return {
+        "all": confusion(labels, yhat),
+        "cross_store": on([i for i, r in enumerate(info) if r["cross_store"]]),
+        "certain": on([i for i, r in enumerate(info) if not r["uncertain"]]),
+        "by_type": errors_by_type(pairs, yhat),
+    }
+
+
+def run_threshold(matcher, split_name, pairs, views, info, labels):
+    """M0/M1: score every pair, then decide with a threshold. None if no threshold is recorded."""
     score = SCORERS[matcher]
     if views:
         score(*views[0])  # untimed warm-up: model loading is not per-pair latency
@@ -141,42 +139,154 @@ def run(matcher: str, split_name: str, data_dir: Path, out_dir: Path, force: boo
         threshold, source = getattr(matchers, name), f"pme.matchers.{name}"
         if threshold is None:
             print(f"{name} is not set: record the dev choice in pme/matchers.py first")
-            return 1
-
-    preds = []
-    for p, (confidence, clash, ms) in zip(chosen, scored, strict=True):
-        result = matchers.decide(confidence, clash, threshold)
-        cross = p.left.store != p.right.store
-        info = {
-            "pair_id": p.pair_id,
-            "label": p.label,
-            "neg_type": p.neg_type,
-            "cross_store": cross,
-            "uncertain": p.pair_id in uncertain,
-        }
-        preds.append(info | result.model_dump() | {"latency_ms": ms})
-
-    yhat = [r["same_product"] for r in preds]
-    cross = [i for i, r in enumerate(preds) if r["cross_store"]]
-    certain = [i for i, r in enumerate(preds) if not r["uncertain"]]
-    metrics = {
-        "all": confusion(labels, yhat),
-        "cross_store": confusion([labels[i] for i in cross], [yhat[i] for i in cross]),
-        "certain": confusion([labels[i] for i in certain], [yhat[i] for i in certain]),
-        "by_type": errors_by_type(chosen, yhat),
+            return None
+    preds = [
+        i | matchers.decide(c, clash, threshold).model_dump() | {"latency_ms": ms}
+        for i, (c, clash, ms) in zip(info, scored, strict=True)
+    ]
+    metrics = summarise(pairs, info, labels, [r["same_product"] for r in preds]) | {
         "latency_ms_mean": sum(r["latency_ms"] for r in preds) / len(preds) if preds else 0.0,
         "cost_usd_per_pair": 0.0,  # runs locally, no API
     }
+    meta = {
+        "model_id": MODEL_IDS[matcher](),
+        "prompt_version": None,
+        "k": 1,
+        "params": {"threshold": threshold, "threshold_source": source},
+    }
+    return preds, metrics, meta, rows
+
+
+def run_llm(pairs, views, info, labels, api):
+    """M2: k calls per pair. A failed call counts as "different" and is counted."""
+    import openai
+
+    preds, any_ok = [], False
+    for i, (a, b) in zip(info, views, strict=True):
+        runs = []
+        for _ in range(llm.K):
+            try:
+                runs.append(llm.m2_call(api, a, b))
+            except openai.APIError as e:
+                if not any_ok:  # nothing has worked yet: a setup problem, not a flaky call
+                    raise
+                runs.append({"result": None, "error": f"{type(e).__name__}: {e}"})
+            any_ok = any_ok or runs[-1]["result"] is not None
+        ok = [r["result"] for r in runs if r["result"]]
+        votes = [r["same_product"] for r in ok]
+        majority = sum(votes) > len(votes) / 2  # no answers, or a tie after failures: different
+        agree = next((r for r in ok if r["same_product"] == majority), None)
+        preds.append(
+            i
+            | {
+                "same_product": majority,
+                "mismatched_attributes": agree["mismatched_attributes"] if agree else [],
+                "confidence": sum(r["confidence"] for r in ok) / len(ok) if ok else 0.0,
+                "single": runs[0]["result"],  # the first run is what one call would answer
+                "runs": runs,
+            }
+        )
+    calls = [r for p in preds for r in p["runs"]]
+    single = [bool(p["single"] and p["single"]["same_product"]) for p in preds]
+    answered = [p for p in preds if all(r["result"] for r in p["runs"])]
+    total_cost = sum(r.get("cost_usd", 0.0) for r in calls)
+    metrics = {
+        "single": summarise(pairs, info, labels, single),
+        "majority": summarise(pairs, info, labels, [p["same_product"] for p in preds]),
+        "consistency": {
+            "pairs_all_k_agree": sum(
+                len({r["result"]["same_product"] for r in p["runs"]}) == 1 for p in answered
+            ),
+            "pairs_all_k_answered": len(answered),
+            "majority_differs_from_single": sum(
+                p["same_product"] != s for p, s in zip(preds, single, strict=True)
+            ),
+            "failed_calls": sum(r["result"] is None for r in calls),
+            "calls": len(calls),
+        },
+        "latency_ms_mean": sum(r.get("latency_ms", 0.0) for r in calls) / len(calls)
+        if calls
+        else 0.0,
+        "tokens": {
+            "input": sum(r.get("input_tokens", 0) for r in calls),
+            "output": sum(r.get("output_tokens", 0) for r in calls),
+        },
+        "cost_usd_per_call": total_cost / len(calls) if calls else 0.0,
+        "cost_usd_per_pair": total_cost / len(preds) if preds else 0.0,  # all k calls
+    }
+    meta = {
+        "model_id": llm.MODEL,
+        "prompt_version": llm.PROMPT_VERSION,
+        "prompt_sha256": llm.prompt_sha256(),
+        "k": llm.K,
+        "params": {
+            "temperature": llm.TEMPERATURE,
+            "reasoning_effort": llm.REASONING_EFFORT,
+            "base_url": llm.BASE_URL,
+            "price_usd_per_1m_tokens": {"input": llm.PRICE_IN, "output": llm.PRICE_OUT},
+            "failed_call": "counts as different",
+        },
+    }
+    return preds, metrics, meta, None
+
+
+def run(
+    matcher: str,
+    split_name: str,
+    data_dir: Path,
+    out_dir: Path,
+    force: bool = False,
+    api=None,
+) -> int:
+    pairs, errors = load_pairs(data_dir / "pairs.jsonl")
+    if errors or check_pairs(pairs)[0]:
+        print("pairs.jsonl has errors: run python -m pme.data validate")
+        return 1
+    split = load_split(data_dir / "split.json")
+    if not split:
+        print("no split.json: without it every family counts as dev, future test pairs included")
+        return 1
+    if matcher == "m2" and api is None and not os.environ.get("GROQ_API_KEY"):
+        print("GROQ_API_KEY not set: copy .env.example to .env, fill it in, and run with")
+        print("  uv run --env-file .env python -m pme.evaluate --matcher m2 --split ...")
+        return 1
+    chosen = [p for p in pairs if split_of(p, split) == split_name]
+    uncertain = load_ids(data_dir / "uncertain_pairs.txt")
+    sha, dirty = git_state()
+    if split_name == "test" and not force:
+        if dirty:
+            print("uncommitted changes: commit first, so the test run maps to one git SHA")
+            return 1
+        if done := sorted(out_dir.glob(f"{matcher}_test_*.json")):
+            print(f"test already run ({done[0]}); --force overrides and is recorded")
+            return 1
+
+    views = [(ListingView.of(p.left), ListingView.of(p.right)) for p in chosen]
+    labels = [p.label == "same" for p in chosen]
+    info = [
+        {
+            "pair_id": p.pair_id,
+            "label": p.label,
+            "neg_type": p.neg_type,
+            "cross_store": p.left.store != p.right.store,
+            "uncertain": p.pair_id in uncertain,
+        }
+        for p in chosen
+    ]
+    if matcher == "m2":
+        done_run = run_llm(chosen, views, info, labels, api or llm.client())
+    else:
+        done_run = run_threshold(matcher, split_name, chosen, views, info, labels)
+        if done_run is None:
+            return 1
+    preds, metrics, matcher_meta, rows = done_run
     meta = {
         "matcher": matcher,
         "split": split_name,
         "date": datetime.now().isoformat(timespec="seconds"),
         "git_sha": sha,
         "git_dirty": dirty,
-        "model_id": MODEL_IDS[matcher](),
-        "prompt_version": None,
-        "k": 1,
-        "params": {"threshold": threshold, "threshold_source": source},
+        **matcher_meta,
         "n_pairs": len(chosen),
         "forced": force,
     }
@@ -190,22 +300,43 @@ def run(matcher: str, split_name: str, data_dir: Path, out_dir: Path, force: boo
     return 0
 
 
+def table(m: dict) -> list[str]:
+    lines = [f"{'':12} {'n':>4} {'P':>6} {'R':>6} {'F1':>6} {'acc':>6}   tp  fp  fn  tn"]
+    for name in ("all", "cross_store", "certain"):
+        c = m[name]
+        lines.append(
+            f"{name:12} {c['n']:>4} {c['precision']:>6.3f} {c['recall']:>6.3f} {c['f1']:>6.3f} "
+            f"{c['accuracy']:>6.3f} {c['tp']:>4}{c['fp']:>4}{c['fn']:>4}{c['tn']:>4}"
+            f"   (F1 if all 'same': {c['f1_if_all_same']:.3f})"
+        )
+    lines.append("wrong by type (false match for negatives, miss for same):")
+    lines += [f"  {k:16} {v['wrong']:>3}/{v['n']}" for k, v in m["by_type"].items()]
+    return lines
+
+
 def report(meta: dict, metrics: dict, rows: list | None, preds: list, by_id: dict) -> str:
     p = meta["params"]
-    lines = [
-        f"{meta['matcher']} on {meta['split']}: {meta['n_pairs']} pairs, "
-        f"threshold {p['threshold']:.3f} ({p['threshold_source']})",
-        f"\n{'':12} {'n':>4} {'P':>6} {'R':>6} {'F1':>6} {'acc':>6}   tp  fp  fn  tn",
-    ]
-    for name in ("all", "cross_store", "certain"):
-        m = metrics[name]
-        lines.append(
-            f"{name:12} {m['n']:>4} {m['precision']:>6.3f} {m['recall']:>6.3f} {m['f1']:>6.3f} "
-            f"{m['accuracy']:>6.3f} {m['tp']:>4}{m['fp']:>4}{m['fn']:>4}{m['tn']:>4}"
-            f"   (F1 if all 'same': {m['f1_if_all_same']:.3f})"
-        )
-    lines.append("\nwrong by type (false match for negatives, miss for same):")
-    lines += [f"  {k:16} {v['wrong']:>3}/{v['n']}" for k, v in metrics["by_type"].items()]
+    head = f"{meta['matcher']} on {meta['split']}: {meta['n_pairs']} pairs, "
+    if "threshold" in p:
+        lines = [head + f"threshold {p['threshold']:.3f} ({p['threshold_source']})", ""]
+        lines += table(metrics)
+    else:
+        lines = [head + f"{meta['model_id']}, {meta['prompt_version']}, k={meta['k']}"]
+        for name in ("single", "majority"):
+            lines += [
+                "",
+                f"-- {name} run" if name == "single" else "-- majority of k",
+                *table(metrics[name]),
+            ]
+        c = metrics["consistency"]
+        lines += [
+            "",
+            f"all k runs agree on {c['pairs_all_k_agree']}/{c['pairs_all_k_answered']} pairs; "
+            f"majority differs from the single run on {c['majority_differs_from_single']}; "
+            f"failed calls {c['failed_calls']}/{c['calls']}",
+            f"latency {metrics['latency_ms_mean']:.0f} ms/call, "
+            f"cost ${metrics['cost_usd_per_pair']:.5f}/pair (all k calls)",
+        ]
     if rows:
         lines.append("\nbest thresholds on this split:")
         for r in sorted(rows, key=lambda r: (r["f1"], r["precision"]), reverse=True)[:5]:
@@ -231,7 +362,7 @@ def report(meta: dict, metrics: dict, rows: list | None, preds: list, by_id: dic
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="python -m pme.evaluate")
-    ap.add_argument("--matcher", choices=sorted(SCORERS), required=True)
+    ap.add_argument("--matcher", choices=MATCHERS, required=True)
     ap.add_argument("--split", choices=["dev", "test"], required=True)
     ap.add_argument("--data-dir", type=Path, default=Path("data"))
     ap.add_argument("--out-dir", type=Path, default=Path("results"))

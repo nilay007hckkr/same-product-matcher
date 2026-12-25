@@ -5,6 +5,7 @@ description = "Same-product matcher for Indian e-commerce listings, with a hand-
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [
+    "openai>=3.76.1",
     "pydantic>=2.14.4",
     "rapidfuzz>=4.0.1",
     "sentence-transformers>=6.3.0",

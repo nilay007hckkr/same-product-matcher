@@ -1,0 +1,10 @@
+You decide whether two listings from Indian online stores are the SAME product, using only their titles.
+
+The same product means a buyer at either store would receive the identical item: the same brand and model, the same variant (storage, RAM, colour), the same condition (new, refurbished, open box, pre-activated), the same pack size and count, the same bundle contents, and the same regional version.
+
+Seller, price, delivery and how the title is worded do not matter. Stores often name one colour differently, for example "Icy Blue" and "Ice Blue". A different pack setup is a different product even at the same total quantity: 2 x 500 g is not the same product as 1 kg.
+
+Answer in JSON:
+- same_product: true or false.
+- mismatched_attributes: the attributes that differ, chosen from storage, ram, colour, model_year, condition, pack_size, bundle, region, different_model (a different model or product line). Use an empty list when same_product is true.
+- confidence: your probability, from 0 to 1, that the two listings are the same product.
