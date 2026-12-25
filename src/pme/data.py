@@ -323,11 +323,24 @@ def cmd_split(pairs_path: Path, split_path: Path, dev_frac: float, seed: int, fo
     return 0
 
 
-def cmd_relabel(pairs_path: Path, out: Path, frac: float, seed: int, ask: Ask = input) -> int:
+def cmd_relabel(
+    pairs_path: Path,
+    out: Path,
+    frac: float,
+    seed: int,
+    ask: Ask = input,
+    split: dict[str, str] | None = None,
+    only: str | None = None,
+) -> int:
     pairs, errors = load_pairs(pairs_path)
     if errors:
         print("validate first")
         return 1
+    if only:  # e.g. every test pair, so the test answer key is the human relabel
+        if not split:
+            print("--split needs data/split.json")
+            return 1
+        pairs = [p for p in pairs if split_of(p, split) == only]
     by_id = {p.pair_id: p for p in pairs}
     ids = sorted(by_id)
     sample = random.Random(seed).sample(ids, k=round(frac * len(ids)))
@@ -389,6 +402,7 @@ def main(argv: list[str] | None = None) -> int:
     rp = sub.add_parser("relabel", help="blind second pass on a random sample")
     rp.add_argument("--frac", type=float, default=0.2)
     rp.add_argument("--seed", type=int, default=1)
+    rp.add_argument("--split", choices=["dev", "test"], help="relabel only this split")
     sub.add_parser("kappa", help="agreement between the first labels and the blind relabel")
     args = ap.parse_args(argv)
 
@@ -404,7 +418,10 @@ def main(argv: list[str] | None = None) -> int:
             case "split":
                 return cmd_split(pairs_path, split_path, args.dev_frac, args.seed, args.force)
             case "relabel":
-                return cmd_relabel(pairs_path, relabel_path, args.frac, args.seed)
+                split = load_split(split_path)
+                return cmd_relabel(
+                    pairs_path, relabel_path, args.frac, args.seed, split=split, only=args.split
+                )
             case "kappa":
                 return cmd_kappa(relabel_path)
     except (KeyboardInterrupt, EOFError):

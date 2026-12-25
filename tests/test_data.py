@@ -258,3 +258,15 @@ def test_validate_exit_code(tmp_path):
     assert cmd_validate(pairs_path, tmp_path / "split.json") == 0
     write(pairs_path, [make_pair(), make_pair(right=side(CROMA, storage_gb=256))])
     assert cmd_validate(pairs_path, tmp_path / "split.json") == 1
+
+
+def test_relabel_can_cover_a_whole_split(tmp_path):
+    pairs_path, out = tmp_path / "pairs.jsonl", tmp_path / "relabel.jsonl"
+    pairs = many_pairs(n_families=6)
+    write(pairs_path, pairs)
+    split = make_split(pairs, 0.4, 0)
+    test_ids = {p.pair_id for p in pairs if split_of(p, split) == "test"}
+    ask = scripted(*["same"] * len(test_ids))
+    assert cmd_relabel(pairs_path, out, 1.0, 1, ask=ask, split=split, only="test") == 0
+    assert {json.loads(line)["pair_id"] for line in out.read_text().splitlines()} == test_ids
+    assert cmd_relabel(pairs_path, out, 1.0, 1, ask=scripted(), split={}, only="test") == 1
