@@ -5,7 +5,7 @@ from factory import make_pair, many_pairs
 
 from pme import evaluate, matchers
 from pme.data import cmd_split, load_split, split_of, to_line
-from pme.evaluate import best, confusion, errors_by_type, sweep
+from pme.evaluate import best, confusion, errors_by_type, load_ids, sweep
 
 
 def test_confusion():
@@ -80,3 +80,22 @@ def test_test_run_is_guarded(data, tmp_path, monkeypatch):
     assert evaluate.run("m0", "test", data, out, force=True) == 0
     forced = [json.loads(f.read_text())["meta"]["forced"] for f in sorted(out.glob("m0_test_*"))]
     assert sorted(forced) == [False, True]
+
+
+def test_load_ids(tmp_path):
+    f = tmp_path / "ids.txt"
+    f.write_text("# header\np0002\n\np0005  # why\n")
+    assert load_ids(f) == {"p0002", "p0005"}
+    assert load_ids(tmp_path / "missing.txt") == set()
+
+
+def test_certain_row_leaves_out_the_uncertain_pairs(data, tmp_path):
+    cmd_split(data / "pairs.jsonl", data / "split.json", 0.4, 0, force=False)
+    split = load_split(data / "split.json")
+    dev = [p for p in many_pairs() if split_of(p, split) == "dev"]
+    (data / "uncertain_pairs.txt").write_text(f"{dev[0].pair_id}\n{dev[1].pair_id}\n")
+    assert evaluate.run("m0", "dev", data, tmp_path / "results") == 0
+    [out] = (tmp_path / "results").glob("m0_dev_*.json")
+    rec = json.loads(out.read_text())
+    assert rec["metrics"]["certain"]["n"] == len(dev) - 2
+    assert sum(r["uncertain"] for r in rec["predictions"]) == 2

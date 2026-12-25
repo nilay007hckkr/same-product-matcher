@@ -66,6 +66,12 @@ def best(rows: list[dict]) -> dict:
     return max(rows, key=lambda r: (r["f1"], r["precision"], r["threshold"]))
 
 
+def load_ids(path: Path) -> set[str]:
+    """Pair ids, one per line; # starts a comment. A missing file means no ids."""
+    lines = path.read_text().splitlines() if path.exists() else []
+    return {s for line in lines if (s := line.split("#")[0].strip())}
+
+
 def git_state() -> tuple[str, bool]:
     """(HEAD sha, uncommitted changes outside results/)."""
 
@@ -90,6 +96,7 @@ def run(matcher: str, split_name: str, data_dir: Path, out_dir: Path, force: boo
         print("no split.json: without it every family counts as dev, future test pairs included")
         return 1
     chosen = [p for p in pairs if split_of(p, split) == split_name]
+    uncertain = load_ids(data_dir / "uncertain_pairs.txt")
     sha, dirty = git_state()
     if split_name == "test" and not force:
         if dirty:
@@ -122,14 +129,17 @@ def run(matcher: str, split_name: str, data_dir: Path, out_dir: Path, force: boo
             "label": p.label,
             "neg_type": p.neg_type,
             "cross_store": cross,
+            "uncertain": p.pair_id in uncertain,
         }
         preds.append(info | result.model_dump() | {"latency_ms": ms})
 
     yhat = [r["same_product"] for r in preds]
     cross = [i for i, r in enumerate(preds) if r["cross_store"]]
+    certain = [i for i, r in enumerate(preds) if not r["uncertain"]]
     metrics = {
         "all": confusion(labels, yhat),
         "cross_store": confusion([labels[i] for i in cross], [yhat[i] for i in cross]),
+        "certain": confusion([labels[i] for i in certain], [yhat[i] for i in certain]),
         "by_type": errors_by_type(chosen, yhat),
         "latency_ms_mean": sum(r["latency_ms"] for r in preds) / len(preds) if preds else 0.0,
         "cost_usd_per_pair": 0.0,  # runs locally, no API
@@ -164,7 +174,7 @@ def report(meta: dict, metrics: dict, rows: list | None, preds: list, by_id: dic
         f"threshold {p['threshold']:.3f} ({p['threshold_source']})",
         f"\n{'':12} {'n':>4} {'P':>6} {'R':>6} {'F1':>6} {'acc':>6}   tp  fp  fn  tn",
     ]
-    for name in ("all", "cross_store"):
+    for name in ("all", "cross_store", "certain"):
         m = metrics[name]
         lines.append(
             f"{name:12} {m['n']:>4} {m['precision']:>6.3f} {m['recall']:>6.3f} {m['f1']:>6.3f} "

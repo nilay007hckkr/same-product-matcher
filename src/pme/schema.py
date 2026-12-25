@@ -176,16 +176,16 @@ def differing_attrs(a: Attrs, b: Attrs) -> set[str]:
 
 
 class ListingView(BaseModel):
-    """All a matcher may see of a listing. attrs, price, labels and notes hold the answer."""
+    """All a matcher may see of a listing. attrs, price, labels and notes hold the answer, and
+    store is a shortcut: every same-store pair in v0 is "different" (DECISIONS.md, 2026-12-25)."""
 
     model_config = ConfigDict(extra="forbid")
 
-    store: Store
     title: str
 
     @classmethod
     def of(cls, listing: Listing) -> "ListingView":
-        return cls(store=listing.store, title=listing.title)
+        return cls(title=listing.title)
 
 
 class MatchResult(BaseModel):

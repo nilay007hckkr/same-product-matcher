@@ -4,17 +4,17 @@ from pme.matchers import m0, m0_score
 from pme.schema import ListingView, MatchResult
 
 
-def v(title: str, store: str = "flipkart") -> ListingView:
-    return ListingView(store=store, title=title)
+def v(title: str) -> ListingView:
+    return ListingView(title=title)
 
 
-def test_matchers_cannot_see_attrs_price_or_labels():
-    assert set(ListingView.model_fields) == {"store", "title"}
+def test_matchers_see_the_title_only():
+    assert set(ListingView.model_fields) == {"title"}
 
 
 def test_m0_ignores_case_punctuation_and_word_order():
     a = v("SAMSUNG Galaxy M35 5G (Blue, 128 GB)")
-    b = v("Samsung Galaxy M35 5G 128 GB Blue", "amazon_in")
+    b = v("Samsung Galaxy M35 5G 128 GB Blue")
     assert m0_score(a, b) > 0.95
 
 
