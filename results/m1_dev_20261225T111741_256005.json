@@ -1,0 +1,1406 @@
+{
+ "meta": {
+  "matcher": "m1",
+  "split": "dev",
+  "date": "2026-12-25T11:17:41",
+  "git_sha": "02b240a5ea0795f0723cf8ec4f03236d20af320f",
+  "git_dirty": false,
+  "model_id": "sentence-transformers/all-MiniLM-L6-v2@1110a243fdf4706b3f48f1d95db1a4f5529b4d41 (sentence-transformers 6.3.0) + pme.attrs rules",
+  "prompt_version": null,
+  "k": 1,
+  "params": {
+   "threshold": 0.5713995695114136,
+   "threshold_source": "best F1 on this split, optimistic"
+  },
+  "n_pairs": 67,
+  "forced": false
+ },
+ "metrics": {
+  "all": {
+   "n": 67,
+   "tp": 26,
+   "fp": 11,
+   "fn": 2,
+   "tn": 28,
+   "precision": 0.7027027027027027,
+   "recall": 0.9285714285714286,
+   "f1": 0.8,
+   "accuracy": 0.8059701492537313,
+   "f1_if_all_same": 0.5894736842105263
+  },
+  "cross_store": {
+   "n": 58,
+   "tp": 26,
+   "fp": 9,
+   "fn": 2,
+   "tn": 21,
+   "precision": 0.7428571428571429,
+   "recall": 0.9285714285714286,
+   "f1": 0.8253968253968254,
+   "accuracy": 0.8103448275862069,
+   "f1_if_all_same": 0.6511627906976745
+  },
+  "certain": {
+   "n": 63,
+   "tp": 22,
+   "fp": 11,
+   "fn": 2,
+   "tn": 28,
+   "precision": 0.6666666666666666,
+   "recall": 0.9166666666666666,
+   "f1": 0.7719298245614035,
+   "accuracy": 0.7936507936507936,
+   "f1_if_all_same": 0.5517241379310345
+  },
+  "by_type": {
+   "same": {
+    "n": 28,
+    "wrong": 2
+   },
+   "storage": {
+    "n": 2,
+    "wrong": 0
+   },
+   "ram": {
+    "n": 2,
+    "wrong": 0
+   },
+   "colour": {
+    "n": 10,
+    "wrong": 4
+   },
+   "pack_size": {
+    "n": 7,
+    "wrong": 0
+   },
+   "bundle": {
+    "n": 1,
+    "wrong": 0
+   },
+   "different_model": {
+    "n": 13,
+    "wrong": 7
+   },
+   "multi": {
+    "n": 4,
+    "wrong": 0
+   }
+  },
+  "latency_ms_mean": 5.868086373165672,
+  "cost_usd_per_pair": 0.0
+ },
+ "sweep": [
+  {
+   "threshold": 0.0,
+   "n": 67,
+   "tp": 28,
+   "fp": 14,
+   "fn": 0,
+   "tn": 25,
+   "precision": 0.6666666666666666,
+   "recall": 1.0,
+   "f1": 0.8,
+   "accuracy": 0.7910447761194029,
+   "f1_if_all_same": 0.5894736842105263
+  },
+  {
+   "threshold": 0.4733041524887085,
+   "n": 67,
+   "tp": 28,
+   "fp": 14,
+   "fn": 0,
+   "tn": 25,
+   "precision": 0.6666666666666666,
+   "recall": 1.0,
+   "f1": 0.8,
+   "accuracy": 0.7910447761194029,
+   "f1_if_all_same": 0.5894736842105263
+  },
+  {
+   "threshold": 0.5144231915473938,
+   "n": 67,
+   "tp": 27,
+   "fp": 14,
+   "fn": 1,
+   "tn": 25,
+   "precision": 0.6585365853658537,
+   "recall": 0.9642857142857143,
+   "f1": 0.782608695652174,
+   "accuracy": 0.7761194029850746,
+   "f1_if_all_same": 0.5894736842105263
+  },
+  {
+   "threshold": 0.5292757153511047,
+   "n": 67,
+   "tp": 27,
+   "fp": 13,
+   "fn": 1,
+   "tn": 26,
+   "precision": 0.675,
+   "recall": 0.9642857142857143,
+   "f1": 0.7941176470588235,
+   "accuracy": 0.7910447761194029,
+   "f1_if_all_same": 0.5894736842105263
+  },
+  {
+   "threshold": 0.5367459058761597,
+   "n": 67,
+   "tp": 26,
+   "fp": 13,
+   "fn": 2,
+   "tn": 26,
+   "precision": 0.6666666666666666,
+   "recall": 0.9285714285714286,
+   "f1": 0.7761194029850746,
+   "accuracy": 0.7761194029850746,
+   "f1_if_all_same": 0.5894736842105263
+  },
+  {
+   "threshold": 0.5536754727363586,
+   "n": 67,
+   "tp": 26,
+   "fp": 12,
+   "fn": 2,
+   "tn": 27,
+   "precision": 0.6842105263157895,
+   "recall": 0.9285714285714286,
+   "f1": 0.7878787878787878,
+   "accuracy": 0.7910447761194029,
+   "f1_if_all_same": 0.5894736842105263
+  },
+  {
+   "threshold": 0.5713995695114136,
+   "n": 67,
+   "tp": 26,
+   "fp": 11,
+   "fn": 2,
+   "tn": 28,
+   "precision": 0.7027027027027027,
+   "recall": 0.9285714285714286,
+   "f1": 0.8,
+   "accuracy": 0.8059701492537313,
+   "f1_if_all_same": 0.5894736842105263
+  },
+  {
+   "threshold": 0.5804035663604736,
+   "n": 67,
+   "tp": 25,
+   "fp": 11,
+   "fn": 3,
+   "tn": 28,
+   "precision": 0.6944444444444444,
+   "recall": 0.8928571428571429,
+   "f1": 0.78125,
+   "accuracy": 0.7910447761194029,
+   "f1_if_all_same": 0.5894736842105263
+  },
+  {
+   "threshold": 0.6061119437217712,
+   "n": 67,
+   "tp": 24,
+   "fp": 10,
+   "fn": 4,
+   "tn": 29,
+   "precision": 0.7058823529411765,
+   "recall": 0.8571428571428571,
+   "f1": 0.7741935483870968,
+   "accuracy": 0.7910447761194029,
+   "f1_if_all_same": 0.5894736842105263
+  },
+  {
+   "threshold": 0.6112501621246338,
+   "n": 67,
+   "tp": 23,
+   "fp": 10,
+   "fn": 5,
+   "tn": 29,
+   "precision": 0.696969696969697,
+   "recall": 0.8214285714285714,
+   "f1": 0.7540983606557377,
+   "accuracy": 0.7761194029850746,
+   "f1_if_all_same": 0.5894736842105263
+  },
+  {
+   "threshold": 0.6181026697158813,
+   "n": 67,
+   "tp": 22,
+   "fp": 9,
+   "fn": 6,
+   "tn": 30,
+   "precision": 0.7096774193548387,
+   "recall": 0.7857142857142857,
+   "f1": 0.7457627118644068,
+   "accuracy": 0.7761194029850746,
+   "f1_if_all_same": 0.5894736842105263
+  },
+  {
+   "threshold": 0.654850959777832,
+   "n": 67,
+   "tp": 21,
+   "fp": 9,
+   "fn": 7,
+   "tn": 30,
+   "precision": 0.7,
+   "recall": 0.75,
+   "f1": 0.7241379310344828,
+   "accuracy": 0.7611940298507462,
+   "f1_if_all_same": 0.5894736842105263
+  },
+  {
+   "threshold": 0.6559699773788452,
+   "n": 67,
+   "tp": 21,
+   "fp": 8,
+   "fn": 7,
+   "tn": 31,
+   "precision": 0.7241379310344828,
+   "recall": 0.75,
+   "f1": 0.7368421052631579,
+   "accuracy": 0.7761194029850746,
+   "f1_if_all_same": 0.5894736842105263
+  },
+  {
+   "threshold": 0.6566309928894043,
+   "n": 67,
+   "tp": 20,
+   "fp": 8,
+   "fn": 8,
+   "tn": 31,
+   "precision": 0.7142857142857143,
+   "recall": 0.7142857142857143,
+   "f1": 0.7142857142857143,
+   "accuracy": 0.7611940298507462,
+   "f1_if_all_same": 0.5894736842105263
+  },
+  {
+   "threshold": 0.6610486507415771,
+   "n": 67,
+   "tp": 19,
+   "fp": 7,
+   "fn": 9,
+   "tn": 32,
+   "precision": 0.7307692307692307,
+   "recall": 0.6785714285714286,
+   "f1": 0.7037037037037037,
+   "accuracy": 0.7611940298507462,
+   "f1_if_all_same": 0.5894736842105263
+  },
+  {
+   "threshold": 0.666271448135376,
+   "n": 67,
+   "tp": 19,
+   "fp": 6,
+   "fn": 9,
+   "tn": 33,
+   "precision": 0.76,
+   "recall": 0.6785714285714286,
+   "f1": 0.7169811320754716,
+   "accuracy": 0.7761194029850746,
+   "f1_if_all_same": 0.5894736842105263
+  },
+  {
+   "threshold": 0.6699079275131226,
+   "n": 67,
+   "tp": 18,
+   "fp": 6,
+   "fn": 10,
+   "tn": 33,
+   "precision": 0.75,
+   "recall": 0.6428571428571429,
+   "f1": 0.6923076923076923,
+   "accuracy": 0.7611940298507462,
+   "f1_if_all_same": 0.5894736842105263
+  },
+  {
+   "threshold": 0.6785380840301514,
+   "n": 67,
+   "tp": 17,
+   "fp": 6,
+   "fn": 11,
+   "tn": 33,
+   "precision": 0.7391304347826086,
+   "recall": 0.6071428571428571,
+   "f1": 0.6666666666666666,
+   "accuracy": 0.746268656716418,
+   "f1_if_all_same": 0.5894736842105263
+  },
+  {
+   "threshold": 0.71125328540802,
+   "n": 67,
+   "tp": 17,
+   "fp": 5,
+   "fn": 11,
+   "tn": 34,
+   "precision": 0.7727272727272727,
+   "recall": 0.6071428571428571,
+   "f1": 0.68,
+   "accuracy": 0.7611940298507462,
+   "f1_if_all_same": 0.5894736842105263
+  },
+  {
+   "threshold": 0.7112975120544434,
+   "n": 67,
+   "tp": 16,
+   "fp": 5,
+   "fn": 12,
+   "tn": 34,
+   "precision": 0.7619047619047619,
+   "recall": 0.5714285714285714,
+   "f1": 0.6530612244897959,
+   "accuracy": 0.746268656716418,
+   "f1_if_all_same": 0.5894736842105263
+  },
+  {
+   "threshold": 0.7181557416915894,
+   "n": 67,
+   "tp": 15,
+   "fp": 5,
+   "fn": 13,
+   "tn": 34,
+   "precision": 0.75,
+   "recall": 0.5357142857142857,
+   "f1": 0.625,
+   "accuracy": 0.7313432835820896,
+   "f1_if_all_same": 0.5894736842105263
+  },
+  {
+   "threshold": 0.7258930802345276,
+   "n": 67,
+   "tp": 14,
+   "fp": 5,
+   "fn": 14,
+   "tn": 34,
+   "precision": 0.7368421052631579,
+   "recall": 0.5,
+   "f1": 0.5957446808510638,
+   "accuracy": 0.7164179104477612,
+   "f1_if_all_same": 0.5894736842105263
+  },
+  {
+   "threshold": 0.7279477119445801,
+   "n": 67,
+   "tp": 13,
+   "fp": 5,
+   "fn": 15,
+   "tn": 34,
+   "precision": 0.7222222222222222,
+   "recall": 0.4642857142857143,
+   "f1": 0.5652173913043478,
+   "accuracy": 0.7014925373134329,
+   "f1_if_all_same": 0.5894736842105263
+  },
+  {
+   "threshold": 0.7330838441848755,
+   "n": 67,
+   "tp": 12,
+   "fp": 5,
+   "fn": 16,
+   "tn": 34,
+   "precision": 0.7058823529411765,
+   "recall": 0.42857142857142855,
+   "f1": 0.5333333333333333,
+   "accuracy": 0.6865671641791045,
+   "f1_if_all_same": 0.5894736842105263
+  },
+  {
+   "threshold": 0.7349336743354797,
+   "n": 67,
+   "tp": 11,
+   "fp": 5,
+   "fn": 17,
+   "tn": 34,
+   "precision": 0.6875,
+   "recall": 0.39285714285714285,
+   "f1": 0.5,
+   "accuracy": 0.6716417910447762,
+   "f1_if_all_same": 0.5894736842105263
+  },
+  {
+   "threshold": 0.7389094829559326,
+   "n": 67,
+   "tp": 11,
+   "fp": 4,
+   "fn": 17,
+   "tn": 35,
+   "precision": 0.7333333333333333,
+   "recall": 0.39285714285714285,
+   "f1": 0.5116279069767442,
+   "accuracy": 0.6865671641791045,
+   "f1_if_all_same": 0.5894736842105263
+  },
+  {
+   "threshold": 0.8074687719345093,
+   "n": 67,
+   "tp": 11,
+   "fp": 3,
+   "fn": 17,
+   "tn": 36,
+   "precision": 0.7857142857142857,
+   "recall": 0.39285714285714285,
+   "f1": 0.5238095238095238,
+   "accuracy": 0.7014925373134329,
+   "f1_if_all_same": 0.5894736842105263
+  },
+  {
+   "threshold": 0.8294209241867065,
+   "n": 67,
+   "tp": 10,
+   "fp": 3,
+   "fn": 18,
+   "tn": 36,
+   "precision": 0.7692307692307693,
+   "recall": 0.35714285714285715,
+   "f1": 0.4878048780487805,
+   "accuracy": 0.6865671641791045,
+   "f1_if_all_same": 0.5894736842105263
+  },
+  {
+   "threshold": 0.8305590748786926,
+   "n": 67,
+   "tp": 9,
+   "fp": 3,
+   "fn": 19,
+   "tn": 36,
+   "precision": 0.75,
+   "recall": 0.32142857142857145,
+   "f1": 0.45,
+   "accuracy": 0.6716417910447762,
+   "f1_if_all_same": 0.5894736842105263
+  },
+  {
+   "threshold": 0.837741494178772,
+   "n": 67,
+   "tp": 8,
+   "fp": 3,
+   "fn": 20,
+   "tn": 36,
+   "precision": 0.7272727272727273,
+   "recall": 0.2857142857142857,
+   "f1": 0.41025641025641024,
+   "accuracy": 0.6567164179104478,
+   "f1_if_all_same": 0.5894736842105263
+  },
+  {
+   "threshold": 0.8844069242477417,
+   "n": 67,
+   "tp": 7,
+   "fp": 3,
+   "fn": 21,
+   "tn": 36,
+   "precision": 0.7,
+   "recall": 0.25,
+   "f1": 0.3684210526315789,
+   "accuracy": 0.6417910447761194,
+   "f1_if_all_same": 0.5894736842105263
+  },
+  {
+   "threshold": 0.8959495425224304,
+   "n": 67,
+   "tp": 7,
+   "fp": 2,
+   "fn": 21,
+   "tn": 37,
+   "precision": 0.7777777777777778,
+   "recall": 0.25,
+   "f1": 0.3783783783783784,
+   "accuracy": 0.6567164179104478,
+   "f1_if_all_same": 0.5894736842105263
+  },
+  {
+   "threshold": 0.8984161615371704,
+   "n": 67,
+   "tp": 7,
+   "fp": 1,
+   "fn": 21,
+   "tn": 38,
+   "precision": 0.875,
+   "recall": 0.25,
+   "f1": 0.3888888888888889,
+   "accuracy": 0.6716417910447762,
+   "f1_if_all_same": 0.5894736842105263
+  },
+  {
+   "threshold": 0.9052238464355469,
+   "n": 67,
+   "tp": 6,
+   "fp": 1,
+   "fn": 22,
+   "tn": 38,
+   "precision": 0.8571428571428571,
+   "recall": 0.21428571428571427,
+   "f1": 0.34285714285714286,
+   "accuracy": 0.6567164179104478,
+   "f1_if_all_same": 0.5894736842105263
+  },
+  {
+   "threshold": 0.9262081980705261,
+   "n": 67,
+   "tp": 5,
+   "fp": 1,
+   "fn": 23,
+   "tn": 38,
+   "precision": 0.8333333333333334,
+   "recall": 0.17857142857142858,
+   "f1": 0.29411764705882354,
+   "accuracy": 0.6417910447761194,
+   "f1_if_all_same": 0.5894736842105263
+  },
+  {
+   "threshold": 0.9297717809677124,
+   "n": 67,
+   "tp": 4,
+   "fp": 1,
+   "fn": 24,
+   "tn": 38,
+   "precision": 0.8,
+   "recall": 0.14285714285714285,
+   "f1": 0.24242424242424243,
+   "accuracy": 0.6268656716417911,
+   "f1_if_all_same": 0.5894736842105263
+  },
+  {
+   "threshold": 0.9385963678359985,
+   "n": 67,
+   "tp": 3,
+   "fp": 1,
+   "fn": 25,
+   "tn": 38,
+   "precision": 0.75,
+   "recall": 0.10714285714285714,
+   "f1": 0.1875,
+   "accuracy": 0.6119402985074627,
+   "f1_if_all_same": 0.5894736842105263
+  },
+  {
+   "threshold": 0.9484570622444153,
+   "n": 67,
+   "tp": 2,
+   "fp": 1,
+   "fn": 26,
+   "tn": 38,
+   "precision": 0.6666666666666666,
+   "recall": 0.07142857142857142,
+   "f1": 0.12903225806451613,
+   "accuracy": 0.5970149253731343,
+   "f1_if_all_same": 0.5894736842105263
+  },
+  {
+   "threshold": 0.9574030637741089,
+   "n": 67,
+   "tp": 1,
+   "fp": 1,
+   "fn": 27,
+   "tn": 38,
+   "precision": 0.5,
+   "recall": 0.03571428571428571,
+   "f1": 0.06666666666666667,
+   "accuracy": 0.582089552238806,
+   "f1_if_all_same": 0.5894736842105263
+  },
+  {
+   "threshold": 1.0,
+   "n": 67,
+   "tp": 1,
+   "fp": 0,
+   "fn": 27,
+   "tn": 39,
+   "precision": 1.0,
+   "recall": 0.03571428571428571,
+   "f1": 0.06896551724137931,
+   "accuracy": 0.5970149253731343,
+   "f1_if_all_same": 0.5894736842105263
+  }
+ ],
+ "predictions": [
+  {
+   "pair_id": "p0006",
+   "label": "same",
+   "neg_type": null,
+   "cross_store": true,
+   "uncertain": false,
+   "same_product": true,
+   "mismatched_attributes": [],
+   "confidence": 0.7181557416915894,
+   "latency_ms": 11.714856999788026
+  },
+  {
+   "pair_id": "p0007",
+   "label": "different",
+   "neg_type": "storage",
+   "cross_store": true,
+   "uncertain": false,
+   "same_product": false,
+   "mismatched_attributes": [
+    "storage"
+   ],
+   "confidence": 0.0,
+   "latency_ms": 0.22242999966692878
+  },
+  {
+   "pair_id": "p0008",
+   "label": "different",
+   "neg_type": "colour",
+   "cross_store": true,
+   "uncertain": false,
+   "same_product": false,
+   "mismatched_attributes": [
+    "colour"
+   ],
+   "confidence": 0.0,
+   "latency_ms": 0.1688820002527791
+  },
+  {
+   "pair_id": "p0009",
+   "label": "same",
+   "neg_type": null,
+   "cross_store": true,
+   "uncertain": false,
+   "same_product": true,
+   "mismatched_attributes": [],
+   "confidence": 0.9052238464355469,
+   "latency_ms": 8.172156999535218
+  },
+  {
+   "pair_id": "p0010",
+   "label": "different",
+   "neg_type": "different_model",
+   "cross_store": true,
+   "uncertain": false,
+   "same_product": false,
+   "mismatched_attributes": [
+    "different_model"
+   ],
+   "confidence": 0.0,
+   "latency_ms": 0.17366299925924977
+  },
+  {
+   "pair_id": "p0035",
+   "label": "same",
+   "neg_type": null,
+   "cross_store": true,
+   "uncertain": false,
+   "same_product": true,
+   "mismatched_attributes": [],
+   "confidence": 0.6699079275131226,
+   "latency_ms": 13.930185999925015
+  },
+  {
+   "pair_id": "p0036",
+   "label": "same",
+   "neg_type": null,
+   "cross_store": true,
+   "uncertain": false,
+   "same_product": true,
+   "mismatched_attributes": [],
+   "confidence": 0.6559699773788452,
+   "latency_ms": 13.016999000683427
+  },
+  {
+   "pair_id": "p0037",
+   "label": "same",
+   "neg_type": null,
+   "cross_store": true,
+   "uncertain": false,
+   "same_product": true,
+   "mismatched_attributes": [],
+   "confidence": 0.6061119437217712,
+   "latency_ms": 12.67832899975474
+  },
+  {
+   "pair_id": "p0038",
+   "label": "different",
+   "neg_type": "colour",
+   "cross_store": true,
+   "uncertain": false,
+   "same_product": false,
+   "mismatched_attributes": [
+    "colour"
+   ],
+   "confidence": 0.0,
+   "latency_ms": 0.24063799992291024
+  },
+  {
+   "pair_id": "p0039",
+   "label": "different",
+   "neg_type": "multi",
+   "cross_store": true,
+   "uncertain": false,
+   "same_product": false,
+   "mismatched_attributes": [
+    "storage",
+    "ram"
+   ],
+   "confidence": 0.0,
+   "latency_ms": 0.18568899940873962
+  },
+  {
+   "pair_id": "p0040",
+   "label": "same",
+   "neg_type": null,
+   "cross_store": true,
+   "uncertain": false,
+   "same_product": true,
+   "mismatched_attributes": [],
+   "confidence": 0.7279477119445801,
+   "latency_ms": 12.873132999629888
+  },
+  {
+   "pair_id": "p0041",
+   "label": "same",
+   "neg_type": null,
+   "cross_store": true,
+   "uncertain": false,
+   "same_product": true,
+   "mismatched_attributes": [],
+   "confidence": 0.7112975120544434,
+   "latency_ms": 12.375293999866699
+  },
+  {
+   "pair_id": "p0042",
+   "label": "different",
+   "neg_type": "ram",
+   "cross_store": true,
+   "uncertain": false,
+   "same_product": false,
+   "mismatched_attributes": [
+    "ram"
+   ],
+   "confidence": 0.0,
+   "latency_ms": 0.22705700030201115
+  },
+  {
+   "pair_id": "p0043",
+   "label": "different",
+   "neg_type": "colour",
+   "cross_store": true,
+   "uncertain": false,
+   "same_product": false,
+   "mismatched_attributes": [
+    "colour"
+   ],
+   "confidence": 0.0,
+   "latency_ms": 0.1681929998085252
+  },
+  {
+   "pair_id": "p0044",
+   "label": "same",
+   "neg_type": null,
+   "cross_store": true,
+   "uncertain": false,
+   "same_product": true,
+   "mismatched_attributes": [],
+   "confidence": 0.9484570622444153,
+   "latency_ms": 7.978538999850571
+  },
+  {
+   "pair_id": "p0045",
+   "label": "same",
+   "neg_type": null,
+   "cross_store": true,
+   "uncertain": false,
+   "same_product": true,
+   "mismatched_attributes": [],
+   "confidence": 0.9297717809677124,
+   "latency_ms": 7.424018999699911
+  },
+  {
+   "pair_id": "p0046",
+   "label": "different",
+   "neg_type": "colour",
+   "cross_store": true,
+   "uncertain": false,
+   "same_product": false,
+   "mismatched_attributes": [
+    "colour"
+   ],
+   "confidence": 0.0,
+   "latency_ms": 0.15414300014526816
+  },
+  {
+   "pair_id": "p0047",
+   "label": "different",
+   "neg_type": "different_model",
+   "cross_store": false,
+   "uncertain": false,
+   "same_product": false,
+   "mismatched_attributes": [
+    "different_model"
+   ],
+   "confidence": 0.0,
+   "latency_ms": 0.11276800069026649
+  },
+  {
+   "pair_id": "p0048",
+   "label": "same",
+   "neg_type": null,
+   "cross_store": true,
+   "uncertain": false,
+   "same_product": true,
+   "mismatched_attributes": [],
+   "confidence": 0.71125328540802,
+   "latency_ms": 13.602518999505264
+  },
+  {
+   "pair_id": "p0049",
+   "label": "same",
+   "neg_type": null,
+   "cross_store": true,
+   "uncertain": false,
+   "same_product": true,
+   "mismatched_attributes": [],
+   "confidence": 0.7258930802345276,
+   "latency_ms": 19.471992000035243
+  },
+  {
+   "pair_id": "p0050",
+   "label": "different",
+   "neg_type": "colour",
+   "cross_store": true,
+   "uncertain": false,
+   "same_product": true,
+   "mismatched_attributes": [],
+   "confidence": 0.7349336743354797,
+   "latency_ms": 14.19344900023134
+  },
+  {
+   "pair_id": "p0051",
+   "label": "different",
+   "neg_type": "multi",
+   "cross_store": true,
+   "uncertain": false,
+   "same_product": false,
+   "mismatched_attributes": [
+    "storage",
+    "ram"
+   ],
+   "confidence": 0.0,
+   "latency_ms": 0.24259100064227823
+  },
+  {
+   "pair_id": "p0061",
+   "label": "different",
+   "neg_type": "ram",
+   "cross_store": false,
+   "uncertain": false,
+   "same_product": false,
+   "mismatched_attributes": [
+    "ram"
+   ],
+   "confidence": 0.0,
+   "latency_ms": 0.10795700018206844
+  },
+  {
+   "pair_id": "p0062",
+   "label": "different",
+   "neg_type": "colour",
+   "cross_store": false,
+   "uncertain": false,
+   "same_product": false,
+   "mismatched_attributes": [
+    "colour"
+   ],
+   "confidence": 0.0,
+   "latency_ms": 0.0994060001175967
+  },
+  {
+   "pair_id": "p0063",
+   "label": "different",
+   "neg_type": "storage",
+   "cross_store": false,
+   "uncertain": false,
+   "same_product": false,
+   "mismatched_attributes": [
+    "storage"
+   ],
+   "confidence": 0.0,
+   "latency_ms": 0.09491899982094765
+  },
+  {
+   "pair_id": "p0076",
+   "label": "same",
+   "neg_type": null,
+   "cross_store": true,
+   "uncertain": false,
+   "same_product": true,
+   "mismatched_attributes": [],
+   "confidence": 0.5804035663604736,
+   "latency_ms": 10.142562000510225
+  },
+  {
+   "pair_id": "p0077",
+   "label": "same",
+   "neg_type": null,
+   "cross_store": true,
+   "uncertain": false,
+   "same_product": true,
+   "mismatched_attributes": [],
+   "confidence": 0.5713995695114136,
+   "latency_ms": 9.315642999354168
+  },
+  {
+   "pair_id": "p0078",
+   "label": "same",
+   "neg_type": null,
+   "cross_store": true,
+   "uncertain": false,
+   "same_product": true,
+   "mismatched_attributes": [],
+   "confidence": 0.6112501621246338,
+   "latency_ms": 8.875600999999733
+  },
+  {
+   "pair_id": "p0079",
+   "label": "different",
+   "neg_type": "colour",
+   "cross_store": true,
+   "uncertain": false,
+   "same_product": true,
+   "mismatched_attributes": [],
+   "confidence": 0.5804035663604736,
+   "latency_ms": 8.831688000100257
+  },
+  {
+   "pair_id": "p0080",
+   "label": "different",
+   "neg_type": "colour",
+   "cross_store": true,
+   "uncertain": false,
+   "same_product": true,
+   "mismatched_attributes": [],
+   "confidence": 0.6112501621246338,
+   "latency_ms": 8.909273000426765
+  },
+  {
+   "pair_id": "p0081",
+   "label": "same",
+   "neg_type": null,
+   "cross_store": true,
+   "uncertain": false,
+   "same_product": true,
+   "mismatched_attributes": [],
+   "confidence": 0.6566309928894043,
+   "latency_ms": 7.652156999938597
+  },
+  {
+   "pair_id": "p0082",
+   "label": "same",
+   "neg_type": null,
+   "cross_store": true,
+   "uncertain": false,
+   "same_product": true,
+   "mismatched_attributes": [],
+   "confidence": 0.666271448135376,
+   "latency_ms": 7.986962999893876
+  },
+  {
+   "pair_id": "p0083",
+   "label": "different",
+   "neg_type": "colour",
+   "cross_store": true,
+   "uncertain": false,
+   "same_product": true,
+   "mismatched_attributes": [],
+   "confidence": 0.6566309928894043,
+   "latency_ms": 7.444106000548345
+  },
+  {
+   "pair_id": "p0084",
+   "label": "different",
+   "neg_type": "different_model",
+   "cross_store": true,
+   "uncertain": false,
+   "same_product": false,
+   "mismatched_attributes": [
+    "different_model"
+   ],
+   "confidence": 0.0,
+   "latency_ms": 0.134322000121756
+  },
+  {
+   "pair_id": "p0096",
+   "label": "same",
+   "neg_type": null,
+   "cross_store": true,
+   "uncertain": false,
+   "same_product": false,
+   "mismatched_attributes": [],
+   "confidence": 0.5292757153511047,
+   "latency_ms": 7.194081000307051
+  },
+  {
+   "pair_id": "p0097",
+   "label": "same",
+   "neg_type": null,
+   "cross_store": true,
+   "uncertain": false,
+   "same_product": false,
+   "mismatched_attributes": [],
+   "confidence": 0.4733041524887085,
+   "latency_ms": 7.312838999496307
+  },
+  {
+   "pair_id": "p0098",
+   "label": "different",
+   "neg_type": "colour",
+   "cross_store": true,
+   "uncertain": false,
+   "same_product": false,
+   "mismatched_attributes": [],
+   "confidence": 0.5144231915473938,
+   "latency_ms": 7.31385200015211
+  },
+  {
+   "pair_id": "p0099",
+   "label": "different",
+   "neg_type": "different_model",
+   "cross_store": true,
+   "uncertain": false,
+   "same_product": false,
+   "mismatched_attributes": [],
+   "confidence": 0.5536754727363586,
+   "latency_ms": 7.012846000179707
+  },
+  {
+   "pair_id": "p0102",
+   "label": "same",
+   "neg_type": null,
+   "cross_store": true,
+   "uncertain": false,
+   "same_product": true,
+   "mismatched_attributes": [],
+   "confidence": 0.9262081980705261,
+   "latency_ms": 6.780880999940564
+  },
+  {
+   "pair_id": "p0103",
+   "label": "same",
+   "neg_type": null,
+   "cross_store": true,
+   "uncertain": false,
+   "same_product": true,
+   "mismatched_attributes": [],
+   "confidence": 1.0,
+   "latency_ms": 6.3420710002901615
+  },
+  {
+   "pair_id": "p0104",
+   "label": "different",
+   "neg_type": "pack_size",
+   "cross_store": true,
+   "uncertain": false,
+   "same_product": false,
+   "mismatched_attributes": [
+    "pack_size"
+   ],
+   "confidence": 0.0,
+   "latency_ms": 0.1230750003742287
+  },
+  {
+   "pair_id": "p0105",
+   "label": "different",
+   "neg_type": "different_model",
+   "cross_store": true,
+   "uncertain": false,
+   "same_product": true,
+   "mismatched_attributes": [],
+   "confidence": 0.8959495425224304,
+   "latency_ms": 6.445899000027566
+  },
+  {
+   "pair_id": "p0106",
+   "label": "same",
+   "neg_type": null,
+   "cross_store": true,
+   "uncertain": false,
+   "same_product": true,
+   "mismatched_attributes": [],
+   "confidence": 0.8984161615371704,
+   "latency_ms": 8.706777000043076
+  },
+  {
+   "pair_id": "p0107",
+   "label": "same",
+   "neg_type": null,
+   "cross_store": true,
+   "uncertain": true,
+   "same_product": true,
+   "mismatched_attributes": [],
+   "confidence": 0.8294209241867065,
+   "latency_ms": 7.272232999639527
+  },
+  {
+   "pair_id": "p0108",
+   "label": "same",
+   "neg_type": null,
+   "cross_store": true,
+   "uncertain": true,
+   "same_product": true,
+   "mismatched_attributes": [],
+   "confidence": 0.8305590748786926,
+   "latency_ms": 7.1154970000861795
+  },
+  {
+   "pair_id": "p0109",
+   "label": "different",
+   "neg_type": "pack_size",
+   "cross_store": true,
+   "uncertain": false,
+   "same_product": false,
+   "mismatched_attributes": [
+    "pack_size"
+   ],
+   "confidence": 0.0,
+   "latency_ms": 0.1330779996351339
+  },
+  {
+   "pair_id": "p0110",
+   "label": "different",
+   "neg_type": "different_model",
+   "cross_store": true,
+   "uncertain": false,
+   "same_product": false,
+   "mismatched_attributes": [],
+   "confidence": 0.5367459058761597,
+   "latency_ms": 7.0687219995306805
+  },
+  {
+   "pair_id": "p0111",
+   "label": "same",
+   "neg_type": null,
+   "cross_store": true,
+   "uncertain": false,
+   "same_product": true,
+   "mismatched_attributes": [],
+   "confidence": 0.9385963678359985,
+   "latency_ms": 7.031809999716643
+  },
+  {
+   "pair_id": "p0112",
+   "label": "different",
+   "neg_type": "different_model",
+   "cross_store": true,
+   "uncertain": false,
+   "same_product": true,
+   "mismatched_attributes": [],
+   "confidence": 0.6610486507415771,
+   "latency_ms": 7.152920000407903
+  },
+  {
+   "pair_id": "p0113",
+   "label": "different",
+   "neg_type": "different_model",
+   "cross_store": false,
+   "uncertain": false,
+   "same_product": true,
+   "mismatched_attributes": [],
+   "confidence": 0.8844069242477417,
+   "latency_ms": 7.026688000223658
+  },
+  {
+   "pair_id": "p0114",
+   "label": "different",
+   "neg_type": "different_model",
+   "cross_store": true,
+   "uncertain": false,
+   "same_product": true,
+   "mismatched_attributes": [],
+   "confidence": 0.654850959777832,
+   "latency_ms": 7.245925999995961
+  },
+  {
+   "pair_id": "p0132",
+   "label": "same",
+   "neg_type": null,
+   "cross_store": true,
+   "uncertain": true,
+   "same_product": true,
+   "mismatched_attributes": [],
+   "confidence": 0.8074687719345093,
+   "latency_ms": 6.984014999943611
+  },
+  {
+   "pair_id": "p0133",
+   "label": "same",
+   "neg_type": null,
+   "cross_store": true,
+   "uncertain": true,
+   "same_product": true,
+   "mismatched_attributes": [],
+   "confidence": 0.837741494178772,
+   "latency_ms": 6.906091000018932
+  },
+  {
+   "pair_id": "p0134",
+   "label": "different",
+   "neg_type": "pack_size",
+   "cross_store": true,
+   "uncertain": false,
+   "same_product": false,
+   "mismatched_attributes": [
+    "pack_size"
+   ],
+   "confidence": 0.0,
+   "latency_ms": 0.1357950004603481
+  },
+  {
+   "pair_id": "p0135",
+   "label": "different",
+   "neg_type": "different_model",
+   "cross_store": true,
+   "uncertain": false,
+   "same_product": false,
+   "mismatched_attributes": [
+    "colour"
+   ],
+   "confidence": 0.0,
+   "latency_ms": 0.08342100045410916
+  },
+  {
+   "pair_id": "p0145",
+   "label": "same",
+   "neg_type": null,
+   "cross_store": true,
+   "uncertain": false,
+   "same_product": true,
+   "mismatched_attributes": [],
+   "confidence": 0.6181026697158813,
+   "latency_ms": 14.757664999706321
+  },
+  {
+   "pair_id": "p0146",
+   "label": "same",
+   "neg_type": null,
+   "cross_store": true,
+   "uncertain": false,
+   "same_product": true,
+   "mismatched_attributes": [],
+   "confidence": 0.7330838441848755,
+   "latency_ms": 9.280852999836497
+  },
+  {
+   "pair_id": "p0147",
+   "label": "different",
+   "neg_type": "different_model",
+   "cross_store": true,
+   "uncertain": false,
+   "same_product": true,
+   "mismatched_attributes": [],
+   "confidence": 0.7389094829559326,
+   "latency_ms": 9.040485000696208
+  },
+  {
+   "pair_id": "p0148",
+   "label": "different",
+   "neg_type": "multi",
+   "cross_store": false,
+   "uncertain": false,
+   "same_product": false,
+   "mismatched_attributes": [
+    "pack_size"
+   ],
+   "confidence": 0.0,
+   "latency_ms": 0.1236099997186102
+  },
+  {
+   "pair_id": "p0149",
+   "label": "different",
+   "neg_type": "bundle",
+   "cross_store": true,
+   "uncertain": false,
+   "same_product": false,
+   "mismatched_attributes": [
+    "pack_size",
+    "bundle"
+   ],
+   "confidence": 0.0,
+   "latency_ms": 0.10182400001212955
+  },
+  {
+   "pair_id": "p0155",
+   "label": "different",
+   "neg_type": "pack_size",
+   "cross_store": true,
+   "uncertain": false,
+   "same_product": false,
+   "mismatched_attributes": [
+    "pack_size"
+   ],
+   "confidence": 0.0,
+   "latency_ms": 0.12948699986736756
+  },
+  {
+   "pair_id": "p0156",
+   "label": "different",
+   "neg_type": "different_model",
+   "cross_store": true,
+   "uncertain": false,
+   "same_product": true,
+   "mismatched_attributes": [],
+   "confidence": 0.6785380840301514,
+   "latency_ms": 9.353549000479688
+  },
+  {
+   "pair_id": "p0157",
+   "label": "different",
+   "neg_type": "different_model",
+   "cross_store": false,
+   "uncertain": false,
+   "same_product": true,
+   "mismatched_attributes": [],
+   "confidence": 0.9574030637741089,
+   "latency_ms": 9.719362000396359
+  },
+  {
+   "pair_id": "p0158",
+   "label": "different",
+   "neg_type": "pack_size",
+   "cross_store": false,
+   "uncertain": false,
+   "same_product": false,
+   "mismatched_attributes": [
+    "pack_size"
+   ],
+   "confidence": 0.0,
+   "latency_ms": 0.11656900005618809
+  },
+  {
+   "pair_id": "p0159",
+   "label": "different",
+   "neg_type": "pack_size",
+   "cross_store": true,
+   "uncertain": false,
+   "same_product": false,
+   "mismatched_attributes": [
+    "pack_size"
+   ],
+   "confidence": 0.0,
+   "latency_ms": 0.07867200019973097
+  },
+  {
+   "pair_id": "p0163",
+   "label": "different",
+   "neg_type": "pack_size",
+   "cross_store": true,
+   "uncertain": false,
+   "same_product": false,
+   "mismatched_attributes": [
+    "pack_size"
+   ],
+   "confidence": 0.0,
+   "latency_ms": 0.08001600053830771
+  },
+  {
+   "pair_id": "p0164",
+   "label": "different",
+   "neg_type": "multi",
+   "cross_store": false,
+   "uncertain": false,
+   "same_product": false,
+   "mismatched_attributes": [
+    "pack_size"
+   ],
+   "confidence": 0.0,
+   "latency_ms": 0.06905400005052797
+  }
+ ]
+}

@@ -13,7 +13,7 @@ from pme.schema import ListingView, MatchResult
 
 # Chosen from the dev sweeps (python -m pme.evaluate --matcher m0|m1 --split dev); see DECISIONS.md.
 M0_THRESHOLD: float | None = 0.6461538461538461  # results/m0_dev_20261225T110921_881534.json
-M1_THRESHOLD: float | None = None
+M1_THRESHOLD: float | None = 0.5713995695114136  # results/m1_dev_20261225T111741_256005.json
 
 MINILM = "sentence-transformers/all-MiniLM-L6-v2"
 MINILM_REVISION = "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"  # pinned: same weights every run
