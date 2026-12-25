@@ -8,8 +8,10 @@ dependencies = [
     "openai>=3.76.1",
     "pydantic>=2.14.4",
     "rapidfuzz>=4.0.1",
+    "scipy>=1.18.1",
     "sentence-transformers>=6.3.0",
     "torch>=2.16.0",
+    "whose-noise",
 ]
 
 [build-system]
@@ -33,9 +35,13 @@ target-version = "py312"
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
 
+[tool.ruff.lint.per-file-ignores]
+"src/pme/compare.py" = ["E501"]  # Markdown table rows read better unwrapped
+
 # CPU-only torch: MiniLM on ~100 titles needs no GPU, and CI then skips ~2 GB of CUDA wheels.
 [tool.uv.sources]
 torch = [{ index = "pytorch-cpu" }]
+whose-noise = { git = "https://github.com/nilay007hckkr/whose-noise", rev = "52575f6c1eef669b68e25e29e1ca2fb763954533" }
 
 [[tool.uv.index]]
 name = "pytorch-cpu"
