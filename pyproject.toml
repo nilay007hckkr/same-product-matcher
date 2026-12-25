@@ -1,7 +1,7 @@
 [project]
 name = "pme"
 version = "0.1.0"
-description = "Same-product matcher for Indian e-commerce listings, with a hand-labelled eval"
+description = "Same-product matcher for Indian e-commerce listings, with a held-out eval"
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [
