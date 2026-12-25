@@ -22,6 +22,15 @@ from pme import matchers
 from pme.data import NEG_TYPES, check_pairs, load_pairs, load_split, split_of
 from pme.schema import ListingView, Pair
 
+SCORERS = {"m0": lambda a, b: (matchers.m0_score(a, b), []), "m1": matchers.m1_score}
+MODEL_IDS = {
+    "m0": lambda: f"rapidfuzz {version('rapidfuzz')} token_set_ratio + default_process",
+    "m1": lambda: (
+        f"{matchers.MINILM}@{matchers.MINILM_REVISION} "
+        f"(sentence-transformers {version('sentence-transformers')}) + pme.attrs rules"
+    ),
+}
+
 
 def confusion(labels: list[bool], preds: list[bool]) -> dict:
     """Counts and metrics with "same" as the positive class (precision is 0 if nothing is)."""
@@ -55,10 +64,15 @@ def errors_by_type(pairs: list[Pair], preds: list[bool]) -> dict[str, dict[str, 
     return {k: out[k] for k in ["same", *NEG_TYPES] if k in out}
 
 
-def sweep(labels: list[bool], scores: list[float]) -> list[dict]:
-    """Metrics for every observed score used as the threshold (same if score >= threshold)."""
+def sweep(labels: list[bool], scores: list[float], blocked: list[bool] | None = None) -> list[dict]:
+    """Metrics for every observed score used as the threshold.
+
+    A pair is "same" if its score >= threshold and it is not blocked (an attribute clash).
+    """
+    pairs = list(zip(scores, blocked or [False] * len(scores), strict=True))
     return [
-        {"threshold": t, **confusion(labels, [s >= t for s in scores])} for t in sorted(set(scores))
+        {"threshold": t, **confusion(labels, [s >= t and not b for s, b in pairs])}
+        for t in sorted(set(scores))
     ]
 
 
@@ -110,21 +124,28 @@ def run(matcher: str, split_name: str, data_dir: Path, out_dir: Path, force: boo
 
     views = [(ListingView.of(p.left), ListingView.of(p.right)) for p in chosen]
     labels = [p.label == "same" for p in chosen]
+    score = SCORERS[matcher]
+    if views:
+        score(*views[0])  # untimed warm-up: model loading is not per-pair latency
+    scored = []
+    for a, b in views:
+        t0 = time.perf_counter()
+        confidence, clash = score(a, b)
+        scored.append((confidence, clash, (time.perf_counter() - t0) * 1000))
     rows = None
+    name = f"{matcher.upper()}_THRESHOLD"
     if split_name == "dev":
-        rows = sweep(labels, [matchers.m0_score(a, b) for a, b in views])
+        rows = sweep(labels, [c for c, _, _ in scored], [bool(m) for _, m, _ in scored])
         threshold, source = best(rows)["threshold"], "best F1 on this split, optimistic"
     else:
-        threshold, source = matchers.M0_THRESHOLD, "pme.matchers.M0_THRESHOLD"
+        threshold, source = getattr(matchers, name), f"pme.matchers.{name}"
         if threshold is None:
-            print("M0_THRESHOLD is not set: record the dev choice in pme/matchers.py first")
+            print(f"{name} is not set: record the dev choice in pme/matchers.py first")
             return 1
 
     preds = []
-    for p, (a, b) in zip(chosen, views, strict=True):
-        t0 = time.perf_counter()
-        result = matchers.m0(a, b, threshold)
-        ms = (time.perf_counter() - t0) * 1000
+    for p, (confidence, clash, ms) in zip(chosen, scored, strict=True):
+        result = matchers.decide(confidence, clash, threshold)
         cross = p.left.store != p.right.store
         info = {
             "pair_id": p.pair_id,
@@ -152,7 +173,7 @@ def run(matcher: str, split_name: str, data_dir: Path, out_dir: Path, force: boo
         "date": datetime.now().isoformat(timespec="seconds"),
         "git_sha": sha,
         "git_dirty": dirty,
-        "model_id": f"rapidfuzz {version('rapidfuzz')} token_set_ratio + default_process",
+        "model_id": MODEL_IDS[matcher](),
         "prompt_version": None,
         "k": 1,
         "params": {"threshold": threshold, "threshold_source": source},
@@ -210,7 +231,7 @@ def report(meta: dict, metrics: dict, rows: list | None, preds: list, by_id: dic
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="python -m pme.evaluate")
-    ap.add_argument("--matcher", choices=["m0"], required=True)
+    ap.add_argument("--matcher", choices=sorted(SCORERS), required=True)
     ap.add_argument("--split", choices=["dev", "test"], required=True)
     ap.add_argument("--data-dir", type=Path, default=Path("data"))
     ap.add_argument("--out-dir", type=Path, default=Path("results"))

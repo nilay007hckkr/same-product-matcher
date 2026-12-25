@@ -102,3 +102,9 @@ def test_certain_row_leaves_out_the_uncertain_pairs(data, tmp_path):
     rec = json.loads(out.read_text())
     assert rec["metrics"]["certain"]["n"] == len(dev) - 2
     assert sum(r["uncertain"] for r in rec["predictions"]) == 2
+
+
+def test_sweep_never_calls_a_blocked_pair_same():
+    rows = sweep([True, False, True], [0.0, 0.0, 0.9], blocked=[False, True, False])
+    at_zero = next(r for r in rows if r["threshold"] == 0.0)
+    assert (at_zero["tp"], at_zero["fp"]) == (2, 0)  # the blocked negative stays "different"
