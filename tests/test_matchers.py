@@ -1,5 +1,6 @@
 import pytest
 
+from pme import matchers
 from pme.matchers import m0, m0_score
 from pme.schema import ListingView, MatchResult
 
@@ -38,6 +39,7 @@ def test_m0_uses_the_threshold():
     assert m0(a, b, threshold=s + 0.01).same_product is False
 
 
-def test_m0_refuses_to_run_without_a_threshold():
+def test_m0_refuses_to_run_without_a_threshold(monkeypatch):
+    monkeypatch.setattr(matchers, "M0_THRESHOLD", None)
     with pytest.raises(ValueError, match="threshold not set"):
         m0(v("a"), v("b"))

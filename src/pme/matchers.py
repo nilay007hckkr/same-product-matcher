@@ -5,7 +5,7 @@ from rapidfuzz import fuzz, utils
 from pme.schema import ListingView, MatchResult
 
 # Chosen from the dev sweep (python -m pme.evaluate --matcher m0 --split dev); see DECISIONS.md.
-M0_THRESHOLD: float | None = None
+M0_THRESHOLD: float | None = 0.6461538461538461  # results/m0_dev_20261225T110921_881534.json
 
 
 def m0_score(left: ListingView, right: ListingView) -> float:

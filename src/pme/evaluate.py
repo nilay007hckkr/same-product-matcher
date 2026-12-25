@@ -40,6 +40,8 @@ def confusion(labels: list[bool], preds: list[bool]) -> dict:
         "recall": tp / (tp + fn) if tp + fn else 0.0,
         "f1": 2 * tp / (2 * tp + fp + fn) if tp else 0.0,
         "accuracy": (tp + tn) / len(pairs) if pairs else 0.0,
+        # F1 of answering "same" for every pair: the bar any matcher has to clear
+        "f1_if_all_same": 2 * (tp + fn) / (len(pairs) + tp + fn) if pairs else 0.0,
     }
 
 
@@ -179,6 +181,7 @@ def report(meta: dict, metrics: dict, rows: list | None, preds: list, by_id: dic
         lines.append(
             f"{name:12} {m['n']:>4} {m['precision']:>6.3f} {m['recall']:>6.3f} {m['f1']:>6.3f} "
             f"{m['accuracy']:>6.3f} {m['tp']:>4}{m['fp']:>4}{m['fn']:>4}{m['tn']:>4}"
+            f"   (F1 if all 'same': {m['f1_if_all_same']:.3f})"
         )
     lines.append("\nwrong by type (false match for negatives, miss for same):")
     lines += [f"  {k:16} {v['wrong']:>3}/{v['n']}" for k, v in metrics["by_type"].items()]

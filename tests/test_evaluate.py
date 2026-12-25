@@ -13,6 +13,8 @@ def test_confusion():
     assert (m["tp"], m["fp"], m["fn"], m["tn"]) == (1, 1, 1, 1)
     assert m["precision"] == m["recall"] == m["f1"] == m["accuracy"] == 0.5
     assert confusion([True, False], [False, False])["precision"] == 0.0
+    # 2 of 4 are "same": answering "same" always gives P=0.5, R=1, F1=2/3
+    assert m["f1_if_all_same"] == pytest.approx(2 / 3)
 
 
 def test_sweep_picks_the_best_f1_threshold():
@@ -70,6 +72,7 @@ def test_dev_run_uses_only_dev_pairs_and_records_meta(data, tmp_path):
 def test_test_run_is_guarded(data, tmp_path, monkeypatch):
     out = tmp_path / "results"
     cmd_split(data / "pairs.jsonl", data / "split.json", 0.4, 0, force=False)
+    monkeypatch.setattr(matchers, "M0_THRESHOLD", None)
     assert evaluate.run("m0", "test", data, out) == 1  # no recorded threshold yet
     monkeypatch.setattr(matchers, "M0_THRESHOLD", 0.9)
     monkeypatch.setattr(evaluate, "git_state", lambda: ("abc123", True))
