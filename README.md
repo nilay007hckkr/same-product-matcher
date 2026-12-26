@@ -7,18 +7,18 @@ unsalted, 2 x 250 g vs 500 g. This repo asks one question and tries to answer it
 > Does an LLM matcher beat a rules + embeddings matcher at deciding whether two listings are the
 > same product (same model, variant, condition and pack size)?
 
-## Status (2026-12-25): no answer yet
+## Status (2026-12-26): half answered
 
 | step | state |
 |---|---|
 | dataset v0, family split, uncertain pairs fixed | done |
-| M0 and M1 built and tuned on dev | done |
-| M2 (LLM) built and tested against a mocked API | done, **not run**: no API key on the build machine |
-| blind relabel of every test pair by the author | **pending**: the test answer key waits for it |
-| page re-check of the 15 uncertain pairs | **pending** |
-| test runs and the M1 vs M2 comparison | **pending**: the test split has not been used |
+| M0 and M1 tuned on dev, then run once on test | done: **M1 beats M0** (below) |
+| M2 (LLM) built and tested against a mocked API | **not run yet**: needs a Groq API key |
+| blind relabel of the test pairs | **partial**: 15 of 98 done (kappa 0.286, see Data) |
+| page re-check of the 16 uncertain pairs | **pending** |
 
-The dev numbers below come from the split the thresholds were tuned on. They are not the answer.
+So the headline question, LLM vs rules + embeddings, is **not answered yet**. Test results are on
+the first-pass labels, which are only partly verified.
 
 ## Data
 
@@ -30,8 +30,10 @@ The dev numbers below come from the split the thresholds were tuned on. They are
   or a challenge were skipped.
 - Labelling rules: [data/LABELING.md](data/LABELING.md). Every decision about the data is a line in
   [DECISIONS.md](DECISIONS.md).
-- First-pass labels: TODO(author): say who produced them. The author relabels every test pair
-  blind before any test run, and kappa between the two passes is reported.
+- First-pass labels: TODO(author): say who produced them. I relabelled 15 of the 98 test pairs
+  blind: agreement 9 of 15, kappa 0.286. In 5 of the 6 disagreements the difference is printed in
+  the titles (e.g. 512 GB vs 256 GB) and my blind label said "same", a slip. The sixth (p0139)
+  needs the page. Test results therefore use the first-pass labels, stated as unverified.
 - Split by family before any matcher ran (40% dev, seed 0), so no product family is in both.
 
 | type | all | dev | test |
@@ -49,7 +51,7 @@ The dev numbers below come from the split the thresholds were tuned on. They are
 DECISIONS.md). Everything was collected on one day. There are no condition, region, model-year or
 unrelated negatives. All 30 same-store pairs are "different", so matchers see titles only, without
 the store name. Some Flipkart grocery prices are clearly wrong as shown (e.g. a 4 kg oil at Rs 130);
-price is not used. 15 labels are judgement calls that could not be checked on the page; every
+price is not used. 16 labels are judgement calls that could not be checked on the page; every
 result is reported with and without them.
 
 ## Matchers
@@ -64,6 +66,47 @@ All three see only the two titles and return `{same_product, mismatched_attribut
 - **M2, LLM:** Groq `openai/gpt-oss-20b` with a strict JSON schema, temperature 0, the frozen
   prompt [prompts/m2_v1.txt](prompts/m2_v1.txt), called 5 times per pair. It reports the first
   call and the majority of the 5.
+
+## Results on test (98 pairs, 25 families; run once, first-pass labels)
+
+| matcher | P | R | F1 [95% CI, by family] | acc | F1 cross-store | F1 certain | ms/pair |
+|---|---|---|---|---|---|---|---|
+| answer "same" always | 0.418 | 1.000 | 0.590 | 0.418 | 0.695 | 0.530 | - |
+| M0 | 0.441 | 1.000 | 0.612 [0.530, 0.681] | 0.469 | 0.726 | 0.554 | 0.0 |
+| M1 | 0.672 | 1.000 | 0.804 [0.731, 0.865] | 0.796 | 0.863 | 0.765 | 5.9 |
+| M2 | not run | | | | | | |
+
+**M1 vs M0:** F1 +0.192, 95% CI [0.145, 0.245] from a family bootstrap; exact McNemar 34 vs 2
+discordant pairs, p < 0.001. The CI excludes 0, so M1 is better than the baseline.
+
+| type (n on test) | M0 wrong | M1 wrong |
+|---|---|---|
+| same (41): missed | 0 | 0 |
+| storage (9) | 9 | 1 |
+| ram (6) | 6 | 0 |
+| pack_size (9) | 9 | 0 |
+| multi (8) | 5 | 1 |
+| colour (9) | 7 | 7 |
+| different_model (12) | 12 | 8 |
+| bundle (4) | 4 | 3 |
+
+Full tables with Wilson CIs and failure examples: [results/comparison_test.md](results/comparison_test.md).
+
+### What the test split shows
+
+- **M0 is barely better than answering "same" every time:** F1 0.612 vs 0.590. It catches 5 of 57
+  negatives.
+- **M1 never missed a true match (recall 1.0)** and almost never confuses storage, RAM or pack
+  size. All 20 of its errors are false matches.
+- **Colour is M1's weakest type (7 of 9 wrong), for reasons visible in the titles:** "JetBlack"
+  written as one word is not recognised (p0014); "Light Gray" and "Graphite" both map to grey
+  (p0019). Different-model errors (8 of 12): six are variants named by words, not numbers (Bru Gold
+  vs Bru Instant, AirPods 4 with and without noise cancellation). Two have different part codes but
+  share another token ("M4", "Class 10"), and M1 only flags model numbers when the titles share
+  none. Bundle errors (3 of 4) are freebies, a mug or AppleCare, that the bundle words (charger,
+  adapter, case, combo) don't cover.
+- **These are not fixed in the parser:** changing rules after seeing test errors would be tuning
+  on test. They are the first thing to fix in a v2, judged on new data.
 
 ## Results on dev (tuning split, in-sample)
 
@@ -84,7 +127,7 @@ All three see only the two titles and return `{same_product, mismatched_attribut
 
 Full tables with Wilson CIs: [results/comparison_dev.md](results/comparison_dev.md).
 
-## What the dev split already shows
+## What the dev split showed
 
 - **M0 is barely better than answering "same" every time** (F1 0.595 vs 0.589). Word overlap can't
   tell 128 GB from 256 GB.
@@ -114,15 +157,14 @@ test run is refused with uncommitted changes or if that matcher has already been
 
 ## Remaining steps, in order
 
-1. Blind relabel of every test pair: `uv run python -m pme.data relabel --split test --frac 1.0`,
-   then `uv run python -m pme.data kappa`. Settle each disagreement on the product page, log it in
-   DECISIONS.md, and commit.
-2. Re-check the 15 pairs in `data/uncertain_pairs.txt` on their pages; log any change.
-3. Add `GROQ_API_KEY` to `.env` (from `.env.example`), run M2 on dev, read its errors, and only
-   then decide whether the prompt stays at v1. A change means a new `m2_v2.txt` and a line in
-   DECISIONS.md.
-4. Run each matcher on test once (`--split test`), then `uv run python -m pme.compare --split test`.
-5. Report the comparison as it comes out, including "can't tell" if the CI includes 0.
+1. Add `GROQ_API_KEY` to `.env` (from `.env.example`), run M2 on dev, and read its errors before
+   deciding whether the prompt stays at v1. Then run M2 on test once and
+   `uv run python -m pme.compare --split test`. Report M1 vs M2 as it comes out, including
+   "can't tell" if the CI includes 0.
+2. Finish the blind relabel of the remaining 83 test pairs (the same command carries on), then
+   `kappa`. Settle disagreements on the page and log them in DECISIONS.md.
+3. Re-check the 16 pairs in `data/uncertain_pairs.txt` on their pages; log any change.
+4. If steps 2-3 change labels, re-run every matcher on test with `--force` and report both runs.
 
 ## What I'd do next
 
