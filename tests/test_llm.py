@@ -139,3 +139,24 @@ def test_failure_before_any_success_stops_the_run(data, tmp_path):
     with pytest.raises(openai.APIConnectionError):
         evaluate.run("m2", "dev", data, tmp_path / "results", api=FakeAPI([connection_error()]))
     assert not (tmp_path / "results").exists()
+
+
+def rate_limited():
+    # run_llm only checks the type; the real constructor needs a full HTTP response
+    error = openai.RateLimitError.__new__(openai.RateLimitError)
+    Exception.__init__(error, "rate limited")
+    return error
+
+
+def test_a_rate_limit_stops_the_run_even_after_successes(data, tmp_path):
+    api = FakeAPI([(True, 0.9)] * 5 + [rate_limited()])
+    with pytest.raises(openai.RateLimitError):
+        evaluate.run("m2", "dev", data, tmp_path / "results", api=api)
+    assert not (tmp_path / "results").exists()  # nothing half-scored is written
+
+
+def test_k_and_pace_are_applied_and_recorded(data, tmp_path):
+    assert evaluate.run("m2", "dev", data, tmp_path / "results", api=FakeAPI([]), k=1) == 0
+    rec = read_result(tmp_path)
+    assert rec["meta"]["k"] == 1 and rec["meta"]["params"]["pace_s"] == 0.0
+    assert rec["metrics"]["consistency"]["calls"] == rec["meta"]["n_pairs"]

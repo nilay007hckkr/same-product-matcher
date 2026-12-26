@@ -157,21 +157,24 @@ def run_threshold(matcher, split_name, pairs, views, info, labels):
     return preds, metrics, meta, rows
 
 
-def run_llm(pairs, views, info, labels, api):
-    """M2: k calls per pair. A failed call counts as "different" and is counted."""
+def run_llm(pairs, views, info, labels, api, k=llm.K, pace=0.0):
+    """M2: k calls per pair, `pace` seconds apart. A failed call counts as "different"."""
     import openai
 
     preds, any_ok = [], False
     for i, (a, b) in zip(info, views, strict=True):
         runs = []
-        for _ in range(llm.K):
+        for _ in range(k):
             try:
                 runs.append(llm.m2_call(api, a, b))
             except openai.APIError as e:
-                if not any_ok:  # nothing has worked yet: a setup problem, not a flaky call
+                # a rate limit or nothing working yet is a setup problem, not a flaky answer:
+                # stop and write nothing rather than score it as "different"
+                if isinstance(e, openai.RateLimitError) or not any_ok:
                     raise
                 runs.append({"result": None, "error": f"{type(e).__name__}: {e}"})
             any_ok = any_ok or runs[-1]["result"] is not None
+            time.sleep(pace)
         ok = [r["result"] for r in runs if r["result"]]
         votes = [r["same_product"] for r in ok]
         majority = sum(votes) > len(votes) / 2  # no answers, or a tie after failures: different
@@ -218,8 +221,9 @@ def run_llm(pairs, views, info, labels, api):
         "model_id": llm.MODEL,
         "prompt_version": llm.PROMPT_VERSION,
         "prompt_sha256": llm.prompt_sha256(),
-        "k": llm.K,
+        "k": k,
         "params": {
+            "pace_s": pace,
             "temperature": llm.TEMPERATURE,
             "reasoning_effort": llm.REASONING_EFFORT,
             "base_url": llm.BASE_URL,
@@ -237,6 +241,8 @@ def run(
     out_dir: Path,
     force: bool = False,
     api=None,
+    k: int = llm.K,
+    pace: float = 0.0,
 ) -> int:
     pairs, errors = load_pairs(data_dir / "pairs.jsonl")
     if errors or check_pairs(pairs)[0]:
@@ -274,7 +280,7 @@ def run(
         for p in chosen
     ]
     if matcher == "m2":
-        done_run = run_llm(chosen, views, info, labels, api or llm.client())
+        done_run = run_llm(chosen, views, info, labels, api or llm.client(), k, pace)
     else:
         done_run = run_threshold(matcher, split_name, chosen, views, info, labels)
         if done_run is None:
@@ -367,8 +373,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--data-dir", type=Path, default=Path("data"))
     ap.add_argument("--out-dir", type=Path, default=Path("results"))
     ap.add_argument("--force", action="store_true", help="override the test-once guard (recorded)")
+    ap.add_argument("--k", type=int, default=llm.K, help="m2: calls per pair (recorded)")
+    ap.add_argument("--pace", type=float, default=0.0, help="m2: seconds between calls")
     args = ap.parse_args(argv)
-    return run(args.matcher, args.split, args.data_dir, args.out_dir, args.force)
+    return run(
+        args.matcher, args.split, args.data_dir, args.out_dir, args.force, k=args.k, pace=args.pace
+    )
 
 
 if __name__ == "__main__":
