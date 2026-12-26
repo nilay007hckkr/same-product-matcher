@@ -16,7 +16,7 @@ McNemar 18 vs 5 discordant pairs, p = 0.011. The CI excludes 0.
 The caveats matter as much as the number:
 
 - **The labels are first-pass labels, only partly verified.** My blind relabel covered 15 of 98
-  test pairs (kappa 0.286, see Data). If the first-pass labels came from a model, an LLM matcher
+  test pairs (kappa 0.286, see Data). Because the first pass was automated, an LLM matcher
   could be favoured by sharing its judgement.
 - **M2 ran once per pair** (k=1). My Groq account allows 100 requests a day, so run-to-run
   consistency was not measured, and there was no M2 dev run.
@@ -44,10 +44,11 @@ The caveats matter as much as the number:
   or a challenge were skipped.
 - Labelling rules: [data/LABELING.md](data/LABELING.md). Every decision about the data is a line in
   [DECISIONS.md](DECISIONS.md).
-- First-pass labels: TODO(author): say who produced them. I relabelled 15 of the 98 test pairs
-  blind: agreement 9 of 15, kappa 0.286. In 5 of the 6 disagreements the difference is printed in
-  the titles (e.g. 512 GB vs 256 GB) and my blind label said "same", a slip. The sixth (p0139)
-  needs the page. Test results therefore use the first-pass labels, stated as unverified.
+- First-pass labels: I made them with an automated labelling pass when the pairs were collected.
+  I relabelled 15 of the 98 test pairs blind: agreement 9 of 15, kappa 0.286. In 5 of the 6
+  disagreements the difference is printed in the titles (e.g. 512 GB vs 256 GB) and my blind label
+  said "same", a slip. The sixth (p0139) needs the page. Test results therefore use the first-pass
+  labels, stated as unverified.
 - Split by family before any matcher ran (40% dev, seed 0), so no product family is in both.
 
 | type | all | dev | test |
