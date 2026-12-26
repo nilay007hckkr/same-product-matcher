@@ -1,0 +1,15 @@
+{"pair_id": "p0023", "label": "same", "neg_type": null, "relabelled_on": "2026-12-25", "first_label": "different", "first_neg_type": "storage"}
+{"pair_id": "p0124", "label": "same", "neg_type": null, "relabelled_on": "2026-12-25", "first_label": "same", "first_neg_type": null}
+{"pair_id": "p0014", "label": "same", "neg_type": null, "relabelled_on": "2026-12-25", "first_label": "different", "first_neg_type": "colour"}
+{"pair_id": "p0055", "label": "same", "neg_type": null, "relabelled_on": "2026-12-25", "first_label": "different", "first_neg_type": "ram"}
+{"pair_id": "p0021", "label": "different", "neg_type": "different_model", "relabelled_on": "2026-12-25", "first_label": "different", "first_neg_type": "multi"}
+{"pair_id": "p0115", "label": "same", "neg_type": null, "relabelled_on": "2026-12-25", "first_label": "same", "first_neg_type": null}
+{"pair_id": "p0092", "label": "same", "neg_type": null, "relabelled_on": "2026-12-25", "first_label": "same", "first_neg_type": null}
+{"pair_id": "p0095", "label": "same", "neg_type": null, "relabelled_on": "2026-12-25", "first_label": "different", "first_neg_type": "different_model"}
+{"pair_id": "p0139", "label": "same", "neg_type": null, "relabelled_on": "2026-12-25", "first_label": "different", "first_neg_type": "pack_size"}
+{"pair_id": "p0074", "label": "same", "neg_type": null, "relabelled_on": "2026-12-25", "first_label": "same", "first_neg_type": null}
+{"pair_id": "p0032", "label": "same", "neg_type": null, "relabelled_on": "2026-12-25", "first_label": "same", "first_neg_type": null}
+{"pair_id": "p0018", "label": "same", "neg_type": null, "relabelled_on": "2026-12-25", "first_label": "same", "first_neg_type": null}
+{"pair_id": "p0101", "label": "same", "neg_type": null, "relabelled_on": "2026-12-25", "first_label": "different", "first_neg_type": "colour"}
+{"pair_id": "p0004", "label": "different", "neg_type": "storage", "relabelled_on": "2026-12-25", "first_label": "different", "first_neg_type": "storage"}
+{"pair_id": "p0075", "label": "different", "neg_type": "different_model", "relabelled_on": "2026-12-25", "first_label": "different", "first_neg_type": "multi"}

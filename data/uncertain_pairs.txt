@@ -15,3 +15,5 @@ p0132
 p0133
 p0142
 p0161
+# added 2026-12-26, before any test run: the blind relabel disagreed and the titles cannot settle it
+p0139
