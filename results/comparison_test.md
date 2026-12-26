@@ -4,21 +4,24 @@
 |---|---|---|---|---|---|---|---|---|
 | m0 | 0.441 | 1.000 | 0.612 [0.530, 0.681] | 0.469 | 0.726 | 0.554 | 0.0 | 0.00000 |
 | m1 | 0.672 | 1.000 | 0.804 [0.731, 0.865] | 0.796 | 0.863 | 0.765 | 5.9 | 0.00000 |
+| m2 single | 0.947 | 0.878 | 0.911 [0.822, 0.977] | 0.929 | 0.923 | 0.952 | 1078.0 | 0.00016 |
 
 Answering "same" for every pair scores F1 0.590.
 
+M2 costs and latency are per pair for all k calls; latency is per call.
+
 ## Errors by type (false-match rate for negatives, miss rate for same; Wilson 95% CI)
 
-| type | n | m0 | m1 |
-|---|---|---|---|
-| same | 41 | 0/41 [0.000, 0.086] | 0/41 [0.000, 0.086] |
-| storage | 9 | 9/9 [0.701, 1.000] | 1/9 [0.020, 0.435] |
-| ram | 6 | 6/6 [0.610, 1.000] | 0/6 [0.000, 0.390] |
-| colour | 9 | 7/9 [0.453, 0.937] | 7/9 [0.453, 0.937] |
-| pack_size | 9 | 9/9 [0.701, 1.000] | 0/9 [0.000, 0.299] |
-| bundle | 4 | 4/4 [0.510, 1.000] | 3/4 [0.301, 0.954] |
-| different_model | 12 | 12/12 [0.758, 1.000] | 8/12 [0.391, 0.862] |
-| multi | 8 | 5/8 [0.306, 0.863] | 1/8 [0.022, 0.471] |
+| type | n | m0 | m1 | m2 single |
+|---|---|---|---|---|
+| same | 41 | 0/41 [0.000, 0.086] | 0/41 [0.000, 0.086] | 5/41 [0.053, 0.255] |
+| storage | 9 | 9/9 [0.701, 1.000] | 1/9 [0.020, 0.435] | 0/9 [0.000, 0.299] |
+| ram | 6 | 6/6 [0.610, 1.000] | 0/6 [0.000, 0.390] | 0/6 [0.000, 0.390] |
+| colour | 9 | 7/9 [0.453, 0.937] | 7/9 [0.453, 0.937] | 0/9 [0.000, 0.299] |
+| pack_size | 9 | 9/9 [0.701, 1.000] | 0/9 [0.000, 0.299] | 0/9 [0.000, 0.299] |
+| bundle | 4 | 4/4 [0.510, 1.000] | 3/4 [0.301, 0.954] | 0/4 [0.000, 0.490] |
+| different_model | 12 | 12/12 [0.758, 1.000] | 8/12 [0.391, 0.862] | 2/12 [0.047, 0.448] |
+| multi | 8 | 5/8 [0.306, 0.863] | 1/8 [0.022, 0.471] | 0/8 [0.000, 0.324] |
 
 Wilson intervals treat pairs as independent; pairs of one family are not, so they run narrow.
 
@@ -27,6 +30,7 @@ Wilson intervals treat pairs as independent; pairs of one family are not, so the
 | A | B | A wrong, B right | A right, B wrong | McNemar p | F1(B)-F1(A) [95% CI] | needed gap | verdict |
 |---|---|---|---|---|---|---|---|
 | m0 | m1 | 34 | 2 | 0.000 | +0.192 [0.145, 0.245] | 14 pairs | B ahead: the CI excludes 0 |
+| m1 | m2 single | 18 | 5 | 0.011 | +0.107 [0.034, 0.181] | 11 pairs | B ahead: the CI excludes 0 |
 
 McNemar also treats pairs as independent; the family-bootstrap CI is the main evidence.
 No winner is named when that CI includes 0.
@@ -44,6 +48,10 @@ Smallest detectable gap on 98 pairs, by number of disagreeing pairs:
 | 20 | 10 | 10.2% |
 | 30 | 12 | 12.2% |
 | 40 | 14 | 14.3% |
+
+## M2 run-to-run consistency
+
+Not measured: one call per pair (k=1).
 
 ## Failure examples
 
@@ -68,4 +76,18 @@ Smallest detectable gap on 98 pairs, by number of disagreeing pairs:
 - p0019, false match (colour), flagged: none, score 0.82
   - Samsung Galaxy A56 5G 256 GB, 8 GB RAM, Awesome Light Gray, Mobile Phone
   - Samsung Galaxy A56 5G (Awesome Graphite, 256 GB) (8 GB RAM)
+
+### m2 single: 7 wrong
+- p0069, false match (different_model), flagged: none, score 0.95
+  - Apple AirPods 4 Wireless Earbuds with Active Noise Cancellation, Adaptive Audio Bluetooth Headset
+  - Apple AirPods 4
+- p0070, false match (different_model), flagged: none, score 0.95
+  - Apple AirPods 4 Wireless Earbuds, Personalised Spatial Audio,Sweat and Water Resistant Bluetooth Headset
+  - Apple AirPods 4 Wireless Earbuds with Active Noise Cancellation, Adaptive Audio Bluetooth Headset
+- p0072, missed same, flagged: colour, score 0.80
+  - OnePlus Buds 3 TWS, in Ear Earbuds with Sliding Volume Control and 49dB ANC Bluetooth Headset
+  - OnePlus Buds 3 TWS Earbuds (Blue)
+- p0074, missed same, flagged: colour, score 0.55
+  - OnePlus Nord Buds 3 Pro Truly Wireless Earbuds with 49dB Active Noise Cancellation Bluetooth Headset
+  - OnePlus Nord Buds 3 Pro TWS Earbuds (Blue)
 

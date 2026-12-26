@@ -63,3 +63,16 @@ def test_end_to_end_on_synthetic_results(tmp_path, monkeypatch):
         "treat pairs as independent" in text and "family-bootstrap CI is the main evidence" in text
     )
     assert json.loads(next(out.glob("m2_dev_*.json")).read_text())["meta"]["k"] == 5
+
+
+def test_k1_shows_no_majority_and_no_consistency(tmp_path, monkeypatch):
+    monkeypatch.setattr(evaluate, "git_state", lambda: ("abc123", False))
+    data, out = tmp_path / "data", tmp_path / "results"
+    data.mkdir()
+    (data / "pairs.jsonl").write_text("".join(to_line(p) + "\n" for p in many_pairs(n_families=6)))
+    cmd_split(data / "pairs.jsonl", data / "split.json", 0.4, 0, force=False)
+    assert evaluate.run("m2", "dev", data, out, api=FakeAPI([]), k=1) == 0
+    assert compare.main(["--split", "dev", "--data-dir", str(data), "--out-dir", str(out)]) == 0
+    text = (out / "comparison_dev.md").read_text()
+    assert "| m2 single |" in text and "m2 majority" not in text
+    assert "Not measured: one call per pair (k=1)." in text

@@ -40,10 +40,11 @@ def load_systems(out_dir: Path, split: str) -> dict[str, dict]:
             }
             majority = {r["pair_id"]: r["same_product"] for r in preds}
             systems["m2 single"] = base | {"metrics": rec["metrics"]["single"], "pred": single}
-            systems["m2 majority"] = base | {
-                "metrics": rec["metrics"]["majority"],
-                "pred": majority,
-            }
+            if rec["meta"]["k"] > 1:  # with one call per pair the majority is the single run
+                systems["m2 majority"] = base | {
+                    "metrics": rec["metrics"]["majority"],
+                    "pred": majority,
+                }
         else:
             pred = {r["pair_id"]: r["same_product"] for r in base["preds"]}
             systems[matcher] = base | {"metrics": rec["metrics"], "pred": pred}
@@ -207,7 +208,9 @@ def report(split: str, systems: dict, gold: dict, family: dict, titles: dict) ->
             f"| {d} | {need if need is not None else 'none possible'} | {'-' if need is None else f'{need / n:.1%}'} |"
         )
 
-    if "m2 single" in systems:
+    if "m2 single" in systems and "m2 majority" not in systems:
+        lines += ["", "## M2 run-to-run consistency", "", "Not measured: one call per pair (k=1)."]
+    if "m2 majority" in systems:
         c = systems["m2 single"]["run_metrics"]["consistency"]
         lines += [
             "",

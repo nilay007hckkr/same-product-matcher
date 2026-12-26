@@ -7,18 +7,32 @@ unsalted, 2 x 250 g vs 500 g. This repo asks one question and tries to answer it
 > Does an LLM matcher beat a rules + embeddings matcher at deciding whether two listings are the
 > same product (same model, variant, condition and pack size)?
 
-## Status (2026-12-26): half answered
+## Answer (2026-12-26): yes, on this data, with caveats
+
+On 98 held-out pairs, **the LLM matcher (M2, one call per pair) beats rules + embeddings (M1)**:
+F1 0.911 vs 0.804, difference +0.107, 95% CI [0.034, 0.181] from a family bootstrap; exact
+McNemar 18 vs 5 discordant pairs, p = 0.011. The CI excludes 0.
+
+The caveats matter as much as the number:
+
+- **The labels are first-pass labels, only partly verified.** My blind relabel covered 15 of 98
+  test pairs (kappa 0.286, see Data). If the first-pass labels came from a model, an LLM matcher
+  could be favoured by sharing its judgement.
+- **M2 ran once per pair** (k=1). My Groq account allows 100 requests a day, so run-to-run
+  consistency was not measured, and there was no M2 dev run.
+- **M2 is about 180 times slower than M1, and not free:** about 1.1 s and $0.00016 per pair,
+  against 6 ms and nothing for M1.
+- **The two fail in opposite ways.** M1 never misses a true match but makes 20 false matches. M2
+  makes 2 false matches and misses 5 true matches, 4 of them judgement-call pairs.
 
 | step | state |
 |---|---|
 | dataset v0, family split, uncertain pairs fixed | done |
-| M0 and M1 tuned on dev, then run once on test | done: **M1 beats M0** (below) |
-| M2 (LLM) built and tested against a mocked API | **not run yet**: needs a Groq API key |
-| blind relabel of the test pairs | **partial**: 15 of 98 done (kappa 0.286, see Data) |
+| M0 and M1 tuned on dev, then run once on test | done |
+| M2 run once on test, one call per pair | done |
+| blind relabel of the test pairs | **partial**: 15 of 98 (kappa 0.286) |
 | page re-check of the 16 uncertain pairs | **pending** |
-
-So the headline question, LLM vs rules + embeddings, is **not answered yet**. Test results are on
-the first-pass labels, which are only partly verified.
+| M2 run-to-run consistency (k=5) | **pending**: about 490 more requests |
 
 ## Data
 
@@ -74,21 +88,25 @@ All three see only the two titles and return `{same_product, mismatched_attribut
 | answer "same" always | 0.418 | 1.000 | 0.590 | 0.418 | 0.695 | 0.530 | - |
 | M0 | 0.441 | 1.000 | 0.612 [0.530, 0.681] | 0.469 | 0.726 | 0.554 | 0.0 |
 | M1 | 0.672 | 1.000 | 0.804 [0.731, 0.865] | 0.796 | 0.863 | 0.765 | 5.9 |
-| M2 | not run | | | | | | |
+| M2 (1 call) | 0.947 | 0.878 | 0.911 [0.822, 0.977] | 0.929 | 0.923 | 0.952 | 1078 |
 
 **M1 vs M0:** F1 +0.192, 95% CI [0.145, 0.245] from a family bootstrap; exact McNemar 34 vs 2
 discordant pairs, p < 0.001. The CI excludes 0, so M1 is better than the baseline.
 
-| type (n on test) | M0 wrong | M1 wrong |
-|---|---|---|
-| same (41): missed | 0 | 0 |
-| storage (9) | 9 | 1 |
-| ram (6) | 6 | 0 |
-| pack_size (9) | 9 | 0 |
-| multi (8) | 5 | 1 |
-| colour (9) | 7 | 7 |
-| different_model (12) | 12 | 8 |
-| bundle (4) | 4 | 3 |
+**M2 vs M1:** F1 +0.107, 95% CI [0.034, 0.181]; McNemar 18 vs 5, p = 0.011. The CI excludes 0,
+so M2 is better than M1 on these labels. With 23 discordant pairs a gap of at least 11 was
+needed; the observed gap is 13.
+
+| type (n on test) | M0 wrong | M1 wrong | M2 wrong |
+|---|---|---|---|
+| same (41): missed | 0 | 0 | 5 |
+| storage (9) | 9 | 1 | 0 |
+| ram (6) | 6 | 0 | 0 |
+| pack_size (9) | 9 | 0 | 0 |
+| multi (8) | 5 | 1 | 0 |
+| colour (9) | 7 | 7 | 0 |
+| different_model (12) | 12 | 8 | 2 |
+| bundle (4) | 4 | 3 | 0 |
 
 Full tables with Wilson CIs and failure examples: [results/comparison_test.md](results/comparison_test.md).
 
@@ -107,6 +125,12 @@ Full tables with Wilson CIs and failure examples: [results/comparison_test.md](r
   adapter, case, combo) don't cover.
 - **These are not fixed in the parser:** changing rules after seeing test errors would be tuning
   on test. They are the first thing to fix in a v2, judged on new data.
+- **M2 gets every colour, bundle, storage, RAM and pack-size negative right.** Its 2 false matches
+  are AirPods 4 with vs without noise cancellation (p0069, p0070), where only feature words differ.
+- **M2's 5 misses lean on judgement calls:**
+  - 4 of the 5 are on the uncertain list. On the certain pairs M2's F1 is 0.952.
+  - On two OnePlus pairs (p0072, p0074) it called a colour mismatch when one title names no colour.
+  - A bare "SanDisk Ultra MicroSD Card" title (p0092) was too vague for it.
 
 ## Results on dev (tuning split, in-sample)
 
@@ -157,10 +181,8 @@ test run is refused with uncommitted changes or if that matcher has already been
 
 ## Remaining steps, in order
 
-1. Add `GROQ_API_KEY` to `.env` (from `.env.example`), run M2 on dev, and read its errors before
-   deciding whether the prompt stays at v1. Then run M2 on test once and
-   `uv run python -m pme.compare --split test`. Report M1 vs M2 as it comes out, including
-   "can't tell" if the CI includes 0.
+1. Measure M2's run-to-run consistency with k=5 on a later day (about 490 requests):
+   `uv run --env-file .env python -m pme.evaluate --matcher m2 --split test --k 5 --pace 9 --force`.
 2. Finish the blind relabel of the remaining 83 test pairs (the same command carries on), then
    `kappa`. Settle disagreements on the page and log them in DECISIONS.md.
 3. Re-check the 16 pairs in `data/uncertain_pairs.txt` on their pages; log any change.

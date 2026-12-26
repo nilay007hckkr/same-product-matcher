@@ -328,18 +328,22 @@ def report(meta: dict, metrics: dict, rows: list | None, preds: list, by_id: dic
         lines += table(metrics)
     else:
         lines = [head + f"{meta['model_id']}, {meta['prompt_version']}, k={meta['k']}"]
-        for name in ("single", "majority"):
+        for name in ("single", "majority") if meta["k"] > 1 else ("single",):
             lines += [
                 "",
                 f"-- {name} run" if name == "single" else "-- majority of k",
                 *table(metrics[name]),
             ]
         c = metrics["consistency"]
+        agree = (
+            f"all k runs agree on {c['pairs_all_k_agree']}/{c['pairs_all_k_answered']} pairs; "
+            f"majority differs from the single run on {c['majority_differs_from_single']}"
+            if meta["k"] > 1
+            else "run-to-run consistency not measured (k=1)"
+        )
         lines += [
             "",
-            f"all k runs agree on {c['pairs_all_k_agree']}/{c['pairs_all_k_answered']} pairs; "
-            f"majority differs from the single run on {c['majority_differs_from_single']}; "
-            f"failed calls {c['failed_calls']}/{c['calls']}",
+            f"{agree}; failed calls {c['failed_calls']}/{c['calls']}",
             f"latency {metrics['latency_ms_mean']:.0f} ms/call, "
             f"cost ${metrics['cost_usd_per_pair']:.5f}/pair (all k calls)",
         ]
